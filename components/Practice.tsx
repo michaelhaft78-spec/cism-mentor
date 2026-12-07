@@ -1,7 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { QUESTIONS, type Question, type QuestionLevel } from '@/lib/questions';
-import type { CismState } from '@/lib/types';
+import { EXAM_WEIGHTS } from '@/lib/state';
+import type { CismState, DomainKey } from '@/lib/types';
 import { ERROR_LABEL } from './MistakeAnalysis';
 
 const SHORT: Record<string, string> = {
@@ -11,7 +12,7 @@ const SHORT: Record<string, string> = {
   domain_4_incident_management: 'D4',
 };
 const SETS: { key: string; label: string }[] = [
-  { key: 'mix', label: 'Mix van alle domeinen' },
+  { key: 'mix', label: 'Mix volgens examenweging (18/20/33/29)' },
   { key: 'weak', label: 'Mijn zwakke onderwerpen' },
   { key: 'domain_1_governance', label: 'D1 Governance' },
   { key: 'domain_2_risk_management', label: 'D2 Risk Management' },
@@ -75,7 +76,18 @@ function buildRound(set: string, level: string, state: CismState): Question[] {
   const fresh = shuffle(pool.filter((q) => !(q.id in results)));
   const wrong = shuffle(pool.filter((q) => results[q.id] === false));
   const right = shuffle(pool.filter((q) => results[q.id] === true));
-  return [...fresh, ...wrong, ...right].slice(0, ROUND);
+  const ordered = [...fresh, ...wrong, ...right];
+  if (set !== 'mix') return ordered.slice(0, ROUND);
+
+  // Mix: verdeel de ronde zoals het echte examen (D3 en D4 vaker dan D1 en D2).
+  const keys = Object.keys(EXAM_WEIGHTS) as DomainKey[];
+  const raw = keys.map((k) => (EXAM_WEIGHTS[k] * ROUND) / 100);
+  const quota = raw.map(Math.floor);
+  const byRemainder = keys.map((_, i) => i).sort((a, b) => raw[b] - quota[b] - (raw[a] - quota[a]));
+  for (let i = 0; quota.reduce((s, n) => s + n, 0) < ROUND; i++) quota[byRemainder[i % keys.length]] += 1;
+  const picked = keys.flatMap((k, i) => ordered.filter((q) => q.domain === k).slice(0, quota[i]));
+  const rest = ordered.filter((q) => !picked.includes(q));
+  return shuffle([...picked, ...rest.slice(0, ROUND - picked.length)]);
 }
 
 async function readJson(res: Response): Promise<any> {

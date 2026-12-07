@@ -397,6 +397,8 @@ select {
 .term > button { align-self: flex-start; margin-top: auto; }
 .term-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
 .term-head h3 { margin: 0; font-size: 1rem; }
+.term-pills { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.pill-new { background: var(--warn-soft, var(--accent-soft)); color: var(--warn, var(--accent-ink)); border: 1px solid currentColor; }
 .exam-tip { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; font-size: 0.9rem; margin: 8px 0 !important; }
 .linklike { background: none; color: var(--accent); padding: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
 .badge.active { background: var(--accent); color: #fff; }

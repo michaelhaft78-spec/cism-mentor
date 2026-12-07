@@ -9,6 +9,8 @@ export interface GlossaryTerm {
   exam: string;
   /** Begrip waarmee het vaak verward wordt. */
   confuse?: string;
+  /** Hoort bij de nieuwe onderwerpen in de CISM-outline vanaf 3 november 2026 (architectuur). */
+  isNew?: boolean;
 }
 
 /**
@@ -17,6 +19,62 @@ export interface GlossaryTerm {
  */
 export const GLOSSARY: GlossaryTerm[] = [
   // ---------------- Domein 1: Governance ----------------
+  {
+    term: 'Enterprise Architecture (EA)',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'Een samenhangend ontwerp van de hele organisatie: bedrijfsprocessen, informatie, applicaties en technologie, en hoe die op elkaar aansluiten. Nieuw onderwerp in de CISM-outline vanaf 3 november 2026.',
+    exam: 'Security hoort vanaf het begin in de EA (security by design). EA laat zien welke systemen kritieke processen dragen, dus het is input voor risicobeoordeling en BIA. Afwijken van de architectuur gaat via een formele exception met besluit van de risk owner.',
+    confuse: 'Een netwerktekening of CMDB (alleen techniek, geen bedrijfsprocessen)',
+  },
+  {
+    term: 'TOGAF',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'Het bekendste framework om enterprise architecture op te zetten. Het werkt met een vaste cyclus (ADM): visie, huidige en gewenste architectuur, gap, roadmap en beheer van wijzigingen.',
+    exam: 'Je hoeft TOGAF niet in detail te kennen. Onthoud: EA begint bij de bedrijfsstrategie en security hoort in elke fase mee te doen, niet pas aan het eind.',
+    confuse: 'SABSA (specifiek voor security architecture) en COBIT (governance van IT)',
+  },
+  {
+    term: 'Zachman Framework',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'Een indeling (matrix) om een organisatie vanuit verschillende perspectieven te beschrijven: wat, hoe, waar, wie, wanneer en waarom, van bestuur tot techniek.',
+    exam: 'Zachman is een classificatieschema, geen stappenplan. Het helpt om te zien dat elke laag (ook de bestuurslaag) eigen vragen en eigenaren heeft.',
+    confuse: 'TOGAF (een methode met stappen)',
+  },
+  {
+    term: 'Architecture Principles',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'Korte, door het management vastgestelde regels die richting geven aan alle ontwerpkeuzes, bijvoorbeeld "data wordt beschermd naar classificatie" of "identiteit is centraal geregeld".',
+    exam: 'Principes zijn een governance-instrument: ze vertalen strategie en risk appetite naar ontwerpkeuzes. Een afwijking ervan vraagt een bewust besluit (exception), geen stille uitzondering.',
+    confuse: 'Standards (concrete, meetbare eisen)',
+  },
+  {
+    term: 'Architecture Review Board (ARB)',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'Een overleg dat grote veranderingen en nieuwe systemen toetst aan de architectuur en de principes, voordat ze worden gebouwd of gekocht.',
+    exam: 'De security manager hoort erin om security vroeg mee te nemen. Toetsen gebeurt op basis van vastgelegde principes en risk appetite; het ARB adviseert, de business owner besluit over restrisico.',
+    confuse: 'Change Advisory Board (CAB, toetst concrete wijzigingen in productie)',
+  },
+  {
+    term: 'Baseline vs Target Architecture',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'De baseline is hoe het nu is ingericht, de target is waar de organisatie naartoe wil. Het verschil (gap) wordt een roadmap met projecten.',
+    exam: 'Zelfde logica als current state vs desired state in de securitystrategie: eerst weten waar je staat en waar de business heen wil, dan pas maatregelen kiezen.',
+    confuse: 'Security baseline (minimaal beveiligingsniveau voor systemen)',
+  },
+  {
+    term: 'Architecture Alignment',
+    isNew: true,
+    domain: 'domain_1_governance',
+    plain: 'De securityarchitectuur is een onderdeel van de enterprise architecture en volgt dezelfde bedrijfsdoelen, in plaats van een los traject van het securityteam.',
+    exam: 'Een losse securityarchitectuur leidt tot maatregelen die niet passen bij de bedrijfsvoering: duurder, minder draagvlak, vaker omzeild. Kies het antwoord dat security in EA en besluitvorming integreert.',
+    confuse: 'Business Alignment (bredere term voor security die bedrijfsdoelen dient)',
+  },
   {
     term: 'Information Security Governance',
     domain: 'domain_1_governance',
@@ -160,6 +218,85 @@ export const GLOSSARY: GlossaryTerm[] = [
   },
 
   // ---------------- Domein 3: Security Program ----------------
+  {
+    term: 'Information Security Architecture',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Het ontwerp van hoe beveiligingsmaatregelen samen een geheel vormen over alle systemen, clouds en processen heen. Nieuw onderwerp in de CISM-outline vanaf 3 november 2026.',
+    exam: 'Wordt afgeleid van bedrijfseisen, risico en risk appetite (zoals in SABSA), niet van tools of leveranciers. Kies antwoorden met consistente, herbruikbare oplossingen (referentiearchitectuur, centrale IAM) en compenserende maatregelen voor legacy die niet past.',
+    confuse: 'Een lijst securitytools of de controls uit ISO 27001 Annex A',
+  },
+  {
+    term: 'SABSA',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Een methode om een security architecture laag voor laag op te bouwen, beginnend bij wat de business nodig heeft (business attributes).',
+    exam: 'Het examen toetst vooral het idee erachter: architectuur volgt uit de bedrijfseisen, niet andersom.',
+    confuse: 'TOGAF (enterprise architecture in het algemeen) en COBIT (governance)',
+  },
+  {
+    term: 'Security by Design',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Beveiliging wordt vanaf het eerste ontwerp van een proces, systeem of dienst meegenomen, niet achteraf toegevoegd.',
+    exam: 'Op het examen is "zo vroeg mogelijk in de levenscyclus" bijna altijd beter: bij requirements en architectuur. Achteraf repareren is duurder en minder effectief.',
+    confuse: 'Privacy by Design (zelfde idee, gericht op persoonsgegevens)',
+  },
+  {
+    term: 'Zero Trust',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Een architectuurprincipe: niets en niemand wordt automatisch vertrouwd, ook niet binnen het eigen netwerk. Elke toegang wordt gecontroleerd op identiteit, apparaat en context.',
+    exam: 'Zero trust is een principe, geen product. De eerste stap is bepalen wat je beschermt (kritieke data en processen) en wie daar bij moet; pas daarna techniek zoals segmentatie of ZTNA.',
+    confuse: 'Een VPN of firewall (vertrouwt vaak alles wat binnen is)',
+  },
+  {
+    term: 'Security Reference Architecture',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Een set goedgekeurde, herbruikbare ontwerpen en bouwstenen voor security, zoals een standaard voor inloggen of voor het koppelen van clouddiensten.',
+    exam: 'Voordeel: consistente maatregelen, sneller en goedkoper per project, beter beheer. Vervangt de risicobeoordeling niet; afwijkingen blijven een risicobesluit.',
+    confuse: 'Security baseline (minimale instellingen per systeem)',
+  },
+  {
+    term: 'Shared Responsibility Model',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Bij cloud verdelen de klant en de provider de beveiligingstaken. Hoe meer de provider beheert (IaaS, dan PaaS, dan SaaS), hoe minder de klant zelf doet.',
+    exam: 'De taken verschuiven, de accountability niet: de organisatie blijft eigenaar van haar data, toegang en configuratie. Een certificaat van de provider dekt jouw instellingen niet.',
+    confuse: 'Risk transfer (alleen de financiële impact verschuift)',
+  },
+  {
+    term: 'Segmentation & Security Zones',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Systemen worden in zones verdeeld op basis van hoe kritiek of gevoelig ze zijn, met gecontroleerde toegang tussen die zones.',
+    exam: 'Vanuit management is het doel de impact van een incident beperken en kritieke processen extra beschermen. Indeling volgt classificatie en BIA, niet de netwerktopologie.',
+    confuse: 'Defense in Depth (meerdere lagen, segmentatie is er één van)',
+  },
+  {
+    term: 'Centrale IAM als architectuurkeuze',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Inloggen, rechten en identiteiten worden op één plek geregeld voor alle applicaties en clouds, in plaats van per systeem apart.',
+    exam: 'Gedeelde voorzieningen geven consistente controls, lagere kosten en beter toezicht. Kies dat boven losse oplossingen per applicatie, tenzij de vraag een duidelijke reden geeft.',
+  },
+  {
+    term: 'Legacy & Technical Debt',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Oude systemen of uitgestelde verbeteringen die niet passen in de gewenste architectuur, maar nog wel kritieke processen dragen.',
+    exam: 'Niet "vervangen, ongeacht de kosten" en niet "buiten scope laten". Wel: compenserende maatregelen (isolatie, monitoring), restrisico laten accepteren door de risk owner en een migratiepad plannen.',
+    confuse: 'Compensating Control (de maatregel die je in de tussentijd inzet)',
+  },
+  {
+    term: 'Multi-cloud Governance',
+    isNew: true,
+    domain: 'domain_3_security_program',
+    plain: 'Een organisatie gebruikt meerdere cloudplatforms naast elkaar. Elk platform heeft eigen instellingen, wat makkelijk tot verschillen en gaten leidt.',
+    exam: 'Het beste antwoord is meestal een uniforme securityarchitectuur: gemeenschappelijke policies, identiteiten en monitoring over alle platforms, in plaats van per platform eigen keuzes.',
+    confuse: 'Shared Responsibility Model (verdeling per platform tussen klant en provider)',
+  },
   {
     term: 'Information Security Program',
     domain: 'domain_3_security_program',
