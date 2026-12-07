@@ -18,6 +18,13 @@ export interface GlossaryTerm {
 export const GLOSSARY: GlossaryTerm[] = [
   // ---------------- Domein 1: Governance ----------------
   {
+    term: 'Enterprise Architecture (EA)',
+    domain: 'domain_1_governance',
+    plain: 'Een samenhangend ontwerp van de hele organisatie: bedrijfsprocessen, informatie, applicaties en technologie, en hoe die op elkaar aansluiten. Nieuw onderwerp in de CISM-outline vanaf 3 november 2026.',
+    exam: 'Security hoort vanaf het begin in de EA (security by design). EA laat zien welke systemen kritieke processen dragen, dus het is input voor risicobeoordeling en BIA. Afwijken van de architectuur gaat via een formele exception met besluit van de risk owner.',
+    confuse: 'Een netwerktekening of CMDB (alleen techniek, geen bedrijfsprocessen)',
+  },
+  {
     term: 'Information Security Governance',
     domain: 'domain_1_governance',
     plain: 'Hoe de top van de organisatie richting geeft aan informatiebeveiliging: wie beslist, wie verantwoordelijk is en hoe je bewaakt dat beveiliging de bedrijfsdoelen dient.',
@@ -160,6 +167,20 @@ export const GLOSSARY: GlossaryTerm[] = [
   },
 
   // ---------------- Domein 3: Security Program ----------------
+  {
+    term: 'Information Security Architecture',
+    domain: 'domain_3_security_program',
+    plain: 'Het ontwerp van hoe beveiligingsmaatregelen samen een geheel vormen over alle systemen, clouds en processen heen. Nieuw onderwerp in de CISM-outline vanaf 3 november 2026.',
+    exam: 'Wordt afgeleid van bedrijfseisen, risico en risk appetite (zoals in SABSA), niet van tools of leveranciers. Kies antwoorden met consistente, herbruikbare oplossingen (referentiearchitectuur, centrale IAM) en compenserende maatregelen voor legacy die niet past.',
+    confuse: 'Een lijst securitytools of de controls uit ISO 27001 Annex A',
+  },
+  {
+    term: 'SABSA',
+    domain: 'domain_3_security_program',
+    plain: 'Een methode om een security architecture laag voor laag op te bouwen, beginnend bij wat de business nodig heeft (business attributes).',
+    exam: 'Het examen toetst vooral het idee erachter: architectuur volgt uit de bedrijfseisen, niet andersom.',
+    confuse: 'TOGAF (enterprise architecture in het algemeen) en COBIT (governance)',
+  },
   {
     term: 'Information Security Program',
     domain: 'domain_3_security_program',
