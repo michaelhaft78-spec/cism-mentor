@@ -205,7 +205,7 @@ export default function MistakeAnalysis({
                     {e.correct_answer && <span className="right">Juist: {e.correct_answer}</span>}
                   </p>
                 )}
-                {e.lesson && <p className="lesson">💡 {e.lesson}</p>}
+                {e.lesson && <p className="lesson"><strong>Les:</strong> {e.lesson}</p>}
                 <button className="ghost small-btn" disabled={busy} onClick={() => practice(e)}>
                   Oefen dit opnieuw
                 </button>
