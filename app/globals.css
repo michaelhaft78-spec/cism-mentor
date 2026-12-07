@@ -453,3 +453,46 @@ input[type='search'] { margin-bottom: 4px; }
 .quiz-feedback { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; align-items: flex-start; }
 .actions > button { flex: 1 1 auto; }
 @media (max-width: 760px) { .tile-sub { white-space: normal; } }
+
+/* Scenariosimulator */
+.scenario-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.scenario-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.scenario-item h3 { margin: 4px 0 0; }
+.scenario-item p { margin: 0; }
+.pill-best { background: var(--good-soft); color: var(--good); }
+.scenario-card h2 { margin-top: 4px; }
+.scenario-story, .scenario-consequence {
+  background: var(--card-2); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 10px 14px; margin: 10px 0; width: 100%; box-sizing: border-box;
+}
+.scenario-consequence { border-left-color: var(--text-2); }
+.scenario-story p, .scenario-consequence p { margin: 4px 0 0; line-height: 1.5; }
+.scenario-time { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.scenario-steps { display: flex; gap: 6px; margin: 4px 0 8px; }
+.scenario-steps span { flex: 1; height: 6px; border-radius: 99px; background: var(--grid); }
+.scenario-steps span.now { background: var(--accent); }
+.scenario-steps span.pts-3 { background: var(--good); }
+.scenario-steps span.pts-1 { background: #d4920f; }
+.scenario-steps span.pts-0 { background: var(--danger); }
+.quiz-option.is-picked.pts-3 { border-color: var(--good); background: var(--good-soft); }
+.quiz-option.is-picked.pts-3 .quiz-letter { background: var(--good); border-color: var(--good); color: #fff; }
+.quiz-option.is-picked.pts-1 { border-color: #d4920f; background: color-mix(in srgb, #d4920f 14%, var(--card)); }
+.quiz-option.is-picked.pts-1 .quiz-letter { background: #d4920f; border-color: #d4920f; color: #fff; }
+.quiz-option.is-picked.pts-0 { border-color: var(--danger); background: var(--danger-soft); }
+.quiz-option.is-picked.pts-0 .quiz-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+.pill-points-3 { background: var(--good-soft); color: var(--good); }
+.pill-points-1 { background: color-mix(in srgb, #d4920f 18%, var(--card)); color: var(--text); }
+.pill-points-0 { background: var(--danger-soft); color: var(--danger); }
+.scenario-score { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.scenario-score p { margin: 0; flex: 1 1 260px; }
+.scenario-checks { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
+.scenario-checks li { display: flex; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+.scenario-checks li.ok-line { background: var(--good-soft); }
+.scenario-checks li.ok-line > span:first-child { color: var(--good); font-weight: 700; }
+.scenario-checks li.bad-line { background: var(--danger-soft); }
+.scenario-checks li.bad-line > span:first-child { color: var(--danger); font-weight: 700; }
+.skill-bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.skill-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(80px, 1fr) auto; gap: 12px; align-items: center; }
+.scenario-recap { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 14px; }
+.scenario-recap li { display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 760px) { .skill-row { grid-template-columns: 1fr auto; } .skill-row .track { grid-column: 1 / -1; grid-row: 2; } }

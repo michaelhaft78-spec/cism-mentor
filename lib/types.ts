@@ -42,6 +42,19 @@ export interface CismState {
   mistake_log?: MistakeEntry[];
   /** Voortgang in de meerkeuzevragen (offline vragenbank). Wordt niet naar het model gestuurd. */
   quiz_progress?: QuizProgress;
+  /** Resultaten van de scenariosimulator per scenario-id. Wordt niet naar het model gestuurd. */
+  scenario_progress?: Record<string, ScenarioResult>;
+}
+
+export interface ScenarioResult {
+  /** Hoogste en laatste score als percentage (0-100). */
+  best: number;
+  last: number;
+  attempts: number;
+  /** Datum van de laatste poging (YYYY-MM-DD). */
+  date: string;
+  /** Per stap-id: punten bij de laatste poging (0, 1 of 3). */
+  last_points: Record<string, number>;
 }
 
 export interface QuizProgress {
