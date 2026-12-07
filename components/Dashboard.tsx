@@ -9,6 +9,7 @@ import ThemeToggle from './ThemeToggle';
 import MistakeAnalysis from './MistakeAnalysis';
 import KnowledgeBase from './KnowledgeBase';
 import Practice from './Practice';
+import MentorMessage, { hasOpenQuestion, summaryOf } from './MentorMessage';
 
 interface Props {
   email: string;
@@ -52,6 +53,19 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const [editDate, setEditDate] = useState(false);
   const [dateDraft, setDateDraft] = useState(initialState.user_profile.target_exam_date);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  /** Klik op een optie vult het antwoord in; de onderbouwing typ je zelf (zo oefen je de ISACA-redenering). */
+  function pickAnswer(letter: string) {
+    const text = `Mijn antwoord: ${letter}, omdat `;
+    setInput(text);
+    requestAnimationFrame(() => {
+      const el = inputRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(text.length, text.length);
+    });
+  }
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -131,6 +145,7 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const correct = DOMAIN_KEYS.reduce((s, k) => s + state.domains[k].questions_correct, 0);
   const history = state.progress_history?.length ? state.progress_history : fallbackHistory;
   const days = daysUntil(state.user_profile.target_exam_date) ?? daysLeft;
+  const lastModelIdx = messages.map((m) => m.role).lastIndexOf('model');
   const gains = gainsPerDomain(state);
   const topGain = DOMAIN_KEYS.reduce((a, b) => (gains[b] > gains[a] ? b : a), DOMAIN_KEYS[0]);
   const focusWeak = focus?.weak_topics?.[0];
@@ -481,17 +496,48 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
                   </div>
                 </div>
               )}
-              {messages.map((m, i) => (
-                <div key={i} className={`msg ${m.role}`}>
-                  {m.role === 'model' ? (
-                    <div className="markdown">
-                      <ReactMarkdown>{m.content}</ReactMarkdown>
+              {messages.map((m, i) => {
+                if (m.role === 'user') {
+                  return (
+                    <div key={i} className="msg user">
+                      {m.content.length > 280 ? (
+                        <details className="user-long">
+                          <summary className="user-text">{m.content.slice(0, 160).trim()}…</summary>
+                          <div className="user-text">{m.content}</div>
+                        </details>
+                      ) : (
+                        <div className="user-text">{m.content}</div>
+                      )}
                     </div>
-                  ) : (
-                    <div className="user-text">{m.content}</div>
-                  )}
+                  );
+                }
+                if (i !== lastModelIdx) {
+                  return (
+                    <details key={i} className="msg model msg-compact">
+                      <summary>{summaryOf(m.content)}</summary>
+                      <MentorMessage content={m.content} />
+                    </details>
+                  );
+                }
+                const canAnswer = i === messages.length - 1 && !busy && hasOpenQuestion(m.content);
+                return (
+                  <div key={i} className="msg model">
+                    <MentorMessage content={m.content} onAnswer={canAnswer ? pickAnswer : undefined} />
+                  </div>
+                );
+              })}
+              {!busy && lastModelIdx === messages.length - 1 && lastModelIdx >= 0 && (
+                <div className="quick-actions" aria-label="Snelle vervolgacties">
+                  {(hasOpenQuestion(messages[lastModelIdx].content)
+                    ? ['Ik weet het niet, leg uit', 'Geef een hint']
+                    : ['Volgende oefenvraag', 'Leg het simpeler uit', 'Geef een praktijkvoorbeeld']
+                  ).map((q) => (
+                    <button key={q} className="badge" onClick={() => send(q)}>
+                      {q}
+                    </button>
+                  ))}
                 </div>
-              ))}
+              )}
               {busy && <div className="msg model muted">Mentor denkt na…</div>}
               <div ref={chatEndRef} />
             </div>
@@ -504,6 +550,7 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
               }}
             >
               <textarea
+                ref={inputRef}
                 value={input}
                 placeholder="Typ je antwoord of vraag…"
                 aria-label="Bericht aan de mentor"
