@@ -1,6 +1,8 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { GLOSSARY, GLOSSARY_DOMAIN_LABEL, type GlossaryTerm } from '@/lib/glossary';
+import { diagramsForTerm } from '@/lib/diagrams';
+import { DiagramView } from './Diagram';
 
 const FILTERS: (GlossaryTerm['domain'] | 'alles' | 'nieuw')[] = [
   'alles',
@@ -18,8 +20,17 @@ const norm = (s: string) =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '');
 
-export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (prompt: string) => void }) {
-  const [q, setQ] = useState('');
+export default function KnowledgeBase({
+  busy,
+  onAsk,
+  initialQuery = '',
+}: {
+  busy: boolean;
+  onAsk: (prompt: string) => void;
+  initialQuery?: string;
+}) {
+  const [q, setQ] = useState(initialQuery);
+  const [openDiagram, setOpenDiagram] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('alles');
 
   const results = useMemo(() => {
@@ -79,7 +90,7 @@ export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (
       ) : (
         <div className="terms">
           {results.map((t) => (
-            <article key={t.term} className="card term">
+            <article key={t.term} className={`card term ${openDiagram === t.term ? 'term-wide' : ''}`}>
               <div className="term-head">
                 <h3>{t.term}</h3>
                 <span className="term-pills">
@@ -96,15 +107,35 @@ export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (
                   Niet verwarren met: <button className="linklike" onClick={() => setQ(t.confuse!.split(' (')[0])}>{t.confuse}</button>
                 </p>
               )}
-              <button
-                className="ghost small-btn"
-                disabled={busy}
-                onClick={() =>
-                  onAsk(`Leg "${t.term}" uit met een praktijkvoorbeeld en geef daarna één oefenvraag op ISACA-niveau.`)
-                }
-              >
-                Leg uit met voorbeeld + oefenvraag
-              </button>
+              <div className="date-actions">
+                <button
+                  className="ghost small-btn"
+                  disabled={busy}
+                  onClick={() =>
+                    onAsk(`Leg "${t.term}" uit met een praktijkvoorbeeld en geef daarna één oefenvraag op ISACA-niveau.`)
+                  }
+                >
+                  Leg uit met voorbeeld + oefenvraag
+                </button>
+                {diagramsForTerm(t.term).length > 0 && (
+                  <button
+                    className="ghost small-btn"
+                    aria-expanded={openDiagram === t.term}
+                    onClick={() => setOpenDiagram(openDiagram === t.term ? null : t.term)}
+                  >
+                    {openDiagram === t.term ? 'Verberg diagram' : 'Bekijk in diagram'}
+                  </button>
+                )}
+              </div>
+              {openDiagram === t.term &&
+                diagramsForTerm(t.term).map(({ diagram, nodes }) => (
+                  <div key={diagram.id} className="term-diagram">
+                    <span className="muted small">
+                      {diagram.domainLabel} · {diagram.title}
+                    </span>
+                    <DiagramView diagram={diagram} highlight={nodes} />
+                  </div>
+                ))}
             </article>
           ))}
         </div>
