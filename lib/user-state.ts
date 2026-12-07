@@ -32,6 +32,8 @@ export async function getOrCreateState(supabase: SupabaseClient, userId: string)
               topic_streaks: stored.quiz_progress.topic_streaks ?? {},
             }
           : { results: {}, topic_streaks: {} },
+      scenario_progress:
+        stored.scenario_progress && typeof stored.scenario_progress === 'object' ? stored.scenario_progress : {},
     };
     return normalizeState(base, base);
   }

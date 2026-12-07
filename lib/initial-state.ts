@@ -13,7 +13,7 @@ export const INITIAL_STATE: CismState = {
   domains: {
     domain_1_governance: {
       name: 'Information Security Governance',
-      weight_percentage: 17,
+      weight_percentage: 18,
       mastery_score: 45,
       phase: 'Toepassing & Context',
       questions_attempted: 20,
@@ -43,7 +43,7 @@ export const INITIAL_STATE: CismState = {
     },
     domain_4_incident_management: {
       name: 'Incident Management',
-      weight_percentage: 30,
+      weight_percentage: 29,
       mastery_score: 28,
       phase: 'Fundament',
       questions_attempted: 12,

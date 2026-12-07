@@ -78,13 +78,24 @@ const strArr = (v: unknown, fallback: string[]) =>
 const nonNeg = (v: unknown, fallback: number) =>
   typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : fallback;
 
+/**
+ * Domeinweging van de CISM Exam Content Outline die geldt voor examens vanaf 3 november 2026
+ * (ISACA, persbericht 10 sep 2026). De vorige outline (2022) was 17/20/33/30.
+ */
+export const EXAM_WEIGHTS: Record<DomainKey, number> = {
+  domain_1_governance: 18,
+  domain_2_risk_management: 20,
+  domain_3_security_program: 33,
+  domain_4_incident_management: 29,
+};
+
 export function computeReadiness(domains: Record<DomainKey, DomainState>): number {
   let total = 0;
   let weights = 0;
   for (const key of DOMAIN_KEYS) {
     const d = domains[key];
-    total += d.mastery_score * d.weight_percentage;
-    weights += d.weight_percentage;
+    total += d.mastery_score * EXAM_WEIGHTS[key];
+    weights += EXAM_WEIGHTS[key];
   }
   return weights ? Math.round(total / weights) : 0;
 }
@@ -104,7 +115,7 @@ export function normalizeState(candidate: unknown, previous: CismState): CismSta
     const next = cDomains[key] ?? {};
     domains[key] = {
       name: prev.name,
-      weight_percentage: prev.weight_percentage, // gewichten liggen vast (ISACA)
+      weight_percentage: EXAM_WEIGHTS[key], // gewichten liggen vast (ISACA-outline vanaf 3 nov 2026)
       mastery_score: clamp(next.mastery_score, prev.mastery_score),
       phase: typeof next.phase === 'string' ? next.phase : prev.phase,
       questions_attempted: nonNeg(next.questions_attempted, prev.questions_attempted),
@@ -143,6 +154,7 @@ export function normalizeState(candidate: unknown, previous: CismState): CismSta
     progress_history: previous.progress_history ?? [],
     mistake_log: previous.mistake_log ?? [],
     quiz_progress: previous.quiz_progress ?? { results: {}, topic_streaks: {} },
+    scenario_progress: previous.scenario_progress ?? {},
     weekly_intel_log: previous.weekly_intel_log.map((entry) => {
       const cLog = Array.isArray(c.weekly_intel_log) ? c.weekly_intel_log : [];
       const hit = cLog.find((x: any) => x && x.date === entry.date && x.topic === entry.topic);
@@ -170,9 +182,11 @@ export function withTodaySnapshot(state: CismState): CismState {
 }
 
 /** De state zoals het model hem ziet: zonder de (lange) voortgangshistorie. */
-export function stateForModel(state: CismState): Omit<CismState, 'progress_history' | 'mistake_log' | 'quiz_progress'> {
+export function stateForModel(
+  state: CismState,
+): Omit<CismState, 'progress_history' | 'mistake_log' | 'quiz_progress' | 'scenario_progress'> {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { progress_history, mistake_log, quiz_progress, ...rest } = state;
+  const { progress_history, mistake_log, quiz_progress, scenario_progress, ...rest } = state;
   return rest;
 }
 

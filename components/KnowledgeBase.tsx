@@ -2,8 +2,9 @@
 import { useMemo, useState } from 'react';
 import { GLOSSARY, GLOSSARY_DOMAIN_LABEL, type GlossaryTerm } from '@/lib/glossary';
 
-const FILTERS: (GlossaryTerm['domain'] | 'alles')[] = [
+const FILTERS: (GlossaryTerm['domain'] | 'alles' | 'nieuw')[] = [
   'alles',
+  'nieuw',
   'domain_1_governance',
   'domain_2_risk_management',
   'domain_3_security_program',
@@ -23,7 +24,7 @@ export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (
 
   const results = useMemo(() => {
     const nq = norm(q.trim());
-    return GLOSSARY.filter((t) => filter === 'alles' || t.domain === filter)
+    return GLOSSARY.filter((t) => filter === 'alles' || (filter === 'nieuw' ? t.isNew : t.domain === filter))
       .filter((t) => !nq || norm(`${t.term} ${t.plain} ${t.exam} ${t.confuse ?? ''}`).includes(nq))
       .sort((a, b) => {
         // treffers in de term zelf eerst
@@ -55,7 +56,7 @@ export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
             >
-              {f === 'alles' ? 'Alles' : GLOSSARY_DOMAIN_LABEL[f]}
+              {f === 'alles' ? 'Alles' : f === 'nieuw' ? 'Nieuw in examen 2026' : GLOSSARY_DOMAIN_LABEL[f]}
             </button>
           ))}
         </div>
@@ -81,7 +82,10 @@ export default function KnowledgeBase({ busy, onAsk }: { busy: boolean; onAsk: (
             <article key={t.term} className="card term">
               <div className="term-head">
                 <h3>{t.term}</h3>
-                <span className="pill">{GLOSSARY_DOMAIN_LABEL[t.domain]}</span>
+                <span className="term-pills">
+                  {t.isNew && <span className="pill pill-new">Nieuw in examen 2026</span>}
+                  <span className="pill">{GLOSSARY_DOMAIN_LABEL[t.domain]}</span>
+                </span>
               </div>
               <p>{t.plain}</p>
               <p className="exam-tip">

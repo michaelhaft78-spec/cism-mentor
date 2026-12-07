@@ -10,6 +10,7 @@ import MistakeAnalysis from './MistakeAnalysis';
 import KnowledgeBase from './KnowledgeBase';
 import Practice from './Practice';
 import MentorMessage, { hasOpenQuestion, summaryOf } from './MentorMessage';
+import Scenarios from './Scenarios';
 
 interface Props {
   email: string;
@@ -32,7 +33,7 @@ async function readJson(res: Response): Promise<any> {
   }
 }
 
-type Tab = 'overzicht' | 'oefenen' | 'mentor' | 'fouten' | 'kennis';
+type Tab = 'overzicht' | 'oefenen' | 'scenarios' | 'mentor' | 'fouten' | 'kennis';
 
 const DOMAIN_SHORT: Record<string, string> = {
   domain_1_governance: 'D1',
@@ -158,6 +159,7 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const tabs: [Tab, string, number?][] = [
     ['overzicht', 'Overzicht'],
     ['oefenen', 'Oefenvragen'],
+    ['scenarios', "Scenario's"],
     ['mentor', 'Mentor'],
     ['fouten', 'Foutenanalyse', state.mistake_log?.length || undefined],
     ['kennis', 'Kennisbank'],
@@ -298,6 +300,7 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
         {notice && tab !== 'mentor' && <p className="warn">{notice}</p>}
 
         {tab === 'oefenen' && <Practice state={state} onState={setState} />}
+        {tab === 'scenarios' && <Scenarios state={state} onState={setState} busy={busy} onAsk={send} />}
         {tab === 'fouten' && <MistakeAnalysis state={state} busy={busy} onPractice={send} />}
         {tab === 'kennis' && <KnowledgeBase busy={busy} onAsk={send} />}
 
