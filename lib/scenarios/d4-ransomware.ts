@@ -8,6 +8,7 @@ import type { Scenario } from './types';
 export const D4_RANSOMWARE: Scenario = {
   id: 'd4-ransomware-3-servers',
   domain: 'domain_4_incident_management',
+  diagram: 'ir-first',
   title: 'Ransomware op drie servers',
   summary: 'Maandagochtend, orderverwerking ligt stil. Jij leidt de respons als information security manager.',
   role:
@@ -24,6 +25,7 @@ export const D4_RANSOMWARE: Scenario = {
   steps: [
     {
       id: 'triage',
+      phase: 'triage',
       time: 'Maandag 07:40',
       situation:
         'Je hebt alleen de melding van de servicedesk: vreemde extensies op de gedeelde schijf. Nog niemand heeft ' +
@@ -81,6 +83,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'containment',
+      phase: 'containment',
       time: 'Maandag 08:00',
       situation:
         'Bevestigd: ransomware op drie fileservers, waaronder de orderverwerking. De monitoring laat zien dat een ' +
@@ -132,6 +135,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'escalation',
+      phase: 'escalation',
       time: 'Maandag 08:30',
       situation:
         'De getroffen servers zijn geïsoleerd. De orderverwerking ligt stil: vrachtwagens kunnen niet worden ' +
@@ -186,6 +190,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'recovery-priority',
+      phase: 'recovery',
       time: 'Maandag 10:00',
       situation:
         'Het crisisteam wil weten in welke volgorde de drie servers terug moeten komen: orderverwerking, HR-dossiers ' +
@@ -237,6 +242,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'eradication',
+      phase: 'eradication',
       time: 'Maandag 13:00',
       situation:
         'De back-ups van vrijdag blijken offline bewaard en intact. De beheerder staat te popelen: "Ik kan de ' +
@@ -291,6 +297,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'ransom',
+      phase: 'escalation',
       time: 'Maandag 15:00',
       situation:
         'De aanvallers mailen de CEO: €400.000 in bitcoin, anders publiceren ze de HR-dossiers. De CEO vraagt jou: ' +
@@ -345,6 +352,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'pir',
+      phase: 'review',
       time: 'Twee weken later',
       situation:
         'Alles draait weer. De CIO wil het incident sluiten: "Iedereen is moe, laten we door." Jij hebt een post-incident review (PIR) gepland.',

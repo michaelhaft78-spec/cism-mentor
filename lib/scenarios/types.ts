@@ -34,6 +34,8 @@ export interface ScenarioStep {
   skill: ScenarioSkill;
   /** Het ISACA-principe in één of twee zinnen; komt in je foutenanalyse als je het mist. */
   lesson: string;
+  /** Fase uit het diagram van het scenario (Diagram.phases[].id); licht op in de fasebalk en het diagram. */
+  phase?: string;
 }
 
 export interface Scenario {
@@ -47,6 +49,8 @@ export interface Scenario {
   /** Het startbeeld van het verhaal. */
   intro: string;
   steps: ScenarioStep[];
+  /** Id van een diagram uit lib/diagrams dat bij dit scenario hoort (fasebalk + uitleg). */
+  diagram?: string;
   /** Afsluitende boodschap: de rode draad van het scenario. */
   takeaway: string;
 }

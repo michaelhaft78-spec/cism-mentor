@@ -11,6 +11,7 @@ import KnowledgeBase from './KnowledgeBase';
 import Practice from './Practice';
 import MentorMessage, { hasOpenQuestion, summaryOf } from './MentorMessage';
 import Scenarios from './Scenarios';
+import Diagrams from './Diagrams';
 
 interface Props {
   email: string;
@@ -33,7 +34,7 @@ async function readJson(res: Response): Promise<any> {
   }
 }
 
-type Tab = 'overzicht' | 'oefenen' | 'scenarios' | 'mentor' | 'fouten' | 'kennis';
+type Tab = 'overzicht' | 'oefenen' | 'scenarios' | 'diagrammen' | 'mentor' | 'fouten' | 'kennis';
 
 const DOMAIN_SHORT: Record<string, string> = {
   domain_1_governance: 'D1',
@@ -51,6 +52,13 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const [notice, setNotice] = useState<string | null>(null);
   const [intelBusy, setIntelBusy] = useState(false);
   const [tab, setTab] = useState<Tab>('overzicht');
+  /** Zoekterm waarmee de Kennisbank opent (vanuit een diagram). */
+  const [kbQuery, setKbQuery] = useState('');
+  function openTerm(term: string) {
+    setKbQuery(term);
+    setTab('kennis');
+    window.scrollTo({ top: 0 });
+  }
   const [editDate, setEditDate] = useState(false);
   const [dateDraft, setDateDraft] = useState(initialState.user_profile.target_exam_date);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -160,6 +168,7 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
     ['overzicht', 'Overzicht'],
     ['oefenen', 'Oefenvragen'],
     ['scenarios', "Scenario's"],
+    ['diagrammen', 'Diagrammen'],
     ['mentor', 'Mentor'],
     ['fouten', 'Foutenanalyse', state.mistake_log?.length || undefined],
     ['kennis', 'Kennisbank'],
@@ -302,7 +311,8 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
         {tab === 'oefenen' && <Practice state={state} onState={setState} />}
         {tab === 'scenarios' && <Scenarios state={state} onState={setState} busy={busy} onAsk={send} />}
         {tab === 'fouten' && <MistakeAnalysis state={state} busy={busy} onPractice={send} />}
-        {tab === 'kennis' && <KnowledgeBase busy={busy} onAsk={send} />}
+        {tab === 'diagrammen' && <Diagrams busy={busy} onAsk={send} onTerm={openTerm} />}
+        {tab === 'kennis' && <KnowledgeBase key={kbQuery} initialQuery={kbQuery} busy={busy} onAsk={send} />}
 
         {tab === 'overzicht' && (
           <>

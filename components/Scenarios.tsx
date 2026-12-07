@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { SCENARIOS, maxScore, type Scenario, type ScenarioOption, type ScenarioSkill } from '@/lib/scenarios';
 import type { CismState } from '@/lib/types';
 import { ERROR_LABEL } from './MistakeAnalysis';
+import { getDiagram } from '@/lib/diagrams';
+import { DiagramView, PhaseTrack } from './Diagram';
 
 const SHORT: Record<string, string> = {
   domain_1_governance: 'D1',
@@ -135,6 +137,7 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
   }
 
   const total = scenario.steps.length;
+  const diagram = scenario.diagram ? getDiagram(scenario.diagram) : undefined;
 
   // ---------- Intro ----------
   if (!started) {
@@ -157,6 +160,13 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
             <span className="scenario-time">Start</span>
             <p>{scenario.intro}</p>
           </div>
+          {diagram?.phases && (
+            <>
+              <h3>Het verloop</h3>
+              <p className="muted small">Bij elk beslismoment zie je in welke fase van incident response je zit.</p>
+              <PhaseTrack diagram={diagram} />
+            </>
+          )}
           <p className="exam-tip">
             Tip: lees bij elke vraag eerst het sleutelwoord (EERSTE, BESTE, MEEST, PRIMAIR). Vraag je steeds af: wat
             doet een manager hier, niet een technicus?
@@ -273,6 +283,16 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
 
           <p className="exam-tip">{scenario.takeaway}</p>
 
+          {diagram && (
+            <details className="dg-details">
+              <summary>Het hele verloop in één diagram</summary>
+              <DiagramView diagram={diagram} />
+              <p className="exam-tip">
+                <strong>Examenregel:</strong> {diagram.rule}
+              </p>
+            </details>
+          )}
+
           <div className="date-actions">
             <button onClick={() => open(scenario)}>Opnieuw spelen</button>
             {missed.length > 0 && (
@@ -305,6 +325,7 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
   const answered = picks.length > idx;
   const chosenOrig = answered ? picks[idx] : null;
   const chosen = chosenOrig !== null ? step.options[chosenOrig] : null;
+  const phase = diagram?.phases?.find((p) => p.id === step.phase);
   return (
     <div className="stack" id="scenario-top">
       <section className="card scenario-card">
@@ -326,6 +347,13 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
             />
           ))}
         </div>
+        {diagram?.phases && step.phase && (
+          <PhaseTrack
+            diagram={diagram}
+            current={step.phase}
+            visited={scenario.steps.slice(0, idx).map((st) => st.phase ?? '')}
+          />
+        )}
         <div className="scenario-story">
           <span className="scenario-time">{step.time}</span>
           <p>{step.situation}</p>
@@ -374,6 +402,16 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
             <p className="lesson">
               <strong>ISACA-principe:</strong> {step.lesson}
             </p>
+            {diagram && phase && (
+              <details className="dg-details">
+                <summary>Bekijk deze stap in het diagram ({phase.label})</summary>
+                <DiagramView
+                  diagram={diagram}
+                  highlight={phase.nodes}
+                  label={`${diagram.title}, met ${phase.label} uitgelicht`}
+                />
+              </details>
+            )}
             <button onClick={nextStep}>{idx + 1 < total ? 'Volgend beslismoment' : 'Bekijk je eindscore'}</button>
           </div>
         )}
