@@ -27,6 +27,31 @@ export function splitTaggedBlock(text: string, tag: string): { visible: string; 
   return { visible: text.replace(re, '').trim(), block: match[1] };
 }
 
+/**
+ * Scheidt het zichtbare mentor-antwoord van de STATE_UPDATE-JSON.
+ * Vangt ook af dat het model de tags vergeet en de state als ```json-blok (of kale JSON) meestuurt:
+ * die JSON mag nooit in de chat verschijnen.
+ */
+export function extractStateUpdate(text: string): { visible: string; block: string | null } {
+  let { visible, block } = splitTaggedBlock(text, 'STATE_UPDATE');
+  const looksLikeState = (s: string) => /"user_profile"\s*:/.test(s) && /"domains"\s*:/.test(s);
+  // Codeblokken met de state eruit halen (en gebruiken als er geen tag was).
+  visible = visible.replace(/```(?:json|JSON)?\s*([\s\S]*?)```/g, (whole, inner: string) => {
+    if (!looksLikeState(inner)) return whole;
+    if (!block) block = inner;
+    return '';
+  });
+  // Kale JSON aan het eind van het antwoord.
+  const start = visible.search(/\{\s*"user_profile"\s*:/);
+  if (start >= 0 && looksLikeState(visible.slice(start))) {
+    if (!block) block = visible.slice(start);
+    visible = visible.slice(0, start);
+  }
+  // Losse restanten van tags of een kopje als "STATE_UPDATE:" weghalen.
+  visible = visible.replace(/<\/?STATE_UPDATE>/gi, '').replace(/^\s*\**STATE_UPDATE\**:?\s*$/gim, '');
+  return { visible: visible.trim(), block };
+}
+
 /** Verwijdert ```json ... ``` fences en pakt het buitenste {...} of [...] blok. */
 export function parseLooseJson(raw: string): unknown {
   let s = raw.trim();

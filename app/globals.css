@@ -454,6 +454,56 @@ input[type='search'] { margin-bottom: 4px; }
 .actions > button { flex: 1 1 auto; }
 @media (max-width: 760px) { .tile-sub { white-space: normal; } }
 
+/* ---------------- Mentor-antwoorden in blokken ---------------- */
+.msg.model { max-width: min(100%, 820px); width: 100%; padding: 14px 16px; }
+.mentor-msg { display: flex; flex-direction: column; gap: 10px; }
+.sec { border-radius: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); }
+.sec .markdown > :first-child { margin-top: 0; }
+.sec .markdown > :last-child { margin-bottom: 0; }
+.sec .markdown ul { margin: 0.2rem 0; }
+.sec-title {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted); margin-bottom: 4px;
+}
+.sec-key { border-left: 3px solid var(--accent); }
+.sec-key .markdown { font-size: 1.02rem; font-weight: 500; }
+.sec-good { background: var(--good-soft); border-color: transparent; }
+.sec-good .sec-title { color: var(--good); }
+.sec-bad { background: var(--danger-soft); border-color: transparent; }
+.sec-bad .sec-title { color: var(--danger); }
+.sec-warn { border-left: 3px solid var(--s2); }
+.sec-lesson { background: var(--accent-soft); border-color: transparent; }
+.sec-lesson .sec-title { color: var(--accent-ink); }
+.sec-lesson .markdown { font-weight: 550; }
+.sec-next { background: transparent; border-style: dashed; }
+.sec-others { padding: 0; }
+.sec-others > summary {
+  cursor: pointer; padding: 10px 12px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--muted); list-style-position: inside;
+}
+.sec-others[open] > summary { padding-bottom: 4px; }
+.sec-others > .markdown { padding: 0 12px 10px; }
+.sec-question { border: 1px solid var(--accent); box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.sec-question .sec-title { color: var(--accent-ink); }
+.mc-options { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.mc-option {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%;
+  background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; font-weight: 500;
+}
+.mc-option:hover:not(:disabled):not(.static) { border-color: var(--accent); filter: none; }
+.mc-option .quiz-letter { flex-basis: 26px; height: 26px; }
+.mc-text p { margin: 0.15rem 0; }
+.msg-compact { padding: 8px 14px; }
+.msg-compact > summary { cursor: pointer; color: var(--text-2); font-size: 0.9rem; }
+.msg-compact[open] > summary { margin-bottom: 10px; }
+.user-long summary { cursor: pointer; }
+.quick-actions { display: flex; gap: 6px; flex-wrap: wrap; padding-left: 2px; }
+.markdown strong { font-weight: 650; }
+.markdown li { margin: 0.15rem 0; }
+.mc-hint { margin: 0 0 2px; font-size: 0.8rem; color: var(--muted); }
+@media (max-width: 600px) { .msg.model { padding: 8px; } .chat.card { padding: 14px; } .sec { padding: 8px 10px; } }
+
 /* Scenariosimulator */
 .scenario-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .scenario-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }

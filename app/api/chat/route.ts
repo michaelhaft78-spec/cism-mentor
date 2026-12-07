@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { describeGeminiError, generateWithFallback } from '@/lib/gemini';
 import { MASTER_SYSTEM_PROMPT } from '@/lib/master-prompt';
 import {
+  extractStateUpdate,
   normalizeState,
   parseLooseJson,
-  splitTaggedBlock,
   stateForModel,
   withMistakeFromUpdate,
   withTodaySnapshot,
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     const rawText = response.text || '';
 
     // 4. Zichtbare coaching scheiden van de <STATE_UPDATE> JSON
-    const { visible, block } = splitTaggedBlock(rawText, 'STATE_UPDATE');
+    const { visible, block } = extractStateUpdate(rawText);
     const visibleReply = visible || '_(Geen antwoord ontvangen, probeer het opnieuw.)_';
 
     let updatedState = currentState;
