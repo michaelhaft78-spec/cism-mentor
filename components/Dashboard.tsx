@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { DOMAIN_KEYS } from '@/lib/state';
 import type { Briefing, ChatMessage, CismState, DomainKey, ProgressPoint } from '@/lib/types';
-import { DomainRadar, ErrorBars, GainBars, ReadinessTrend, TARGET } from './charts';
+import { ErrorBars, ReadinessTrend, TARGET } from './charts';
 import ThemeToggle from './ThemeToggle';
 import MistakeAnalysis from './MistakeAnalysis';
 import KnowledgeBase from './KnowledgeBase';
@@ -31,6 +31,8 @@ async function readJson(res: Response): Promise<any> {
   }
 }
 
+type Tab = 'overzicht' | 'oefenen' | 'mentor' | 'fouten' | 'kennis';
+
 const DOMAIN_SHORT: Record<string, string> = {
   domain_1_governance: 'D1',
   domain_2_risk_management: 'D2',
@@ -46,11 +48,10 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [intelBusy, setIntelBusy] = useState(false);
-  const [tab, setTab] = useState<'overzicht' | 'oefenen' | 'fouten' | 'kennis'>('overzicht');
+  const [tab, setTab] = useState<Tab>('overzicht');
   const [editDate, setEditDate] = useState(false);
   const [dateDraft, setDateDraft] = useState(initialState.user_profile.target_exam_date);
   const chatEndRef = useRef<HTMLDivElement>(null);
-  const chatRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -63,7 +64,8 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
     setNotice(null);
     setInput('');
     setMessages((m) => [...m, { role: 'user', content: message }]);
-    chatRef.current?.scrollIntoView({ behavior: 'smooth' });
+    setTab('mentor');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -129,356 +131,417 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
   const correct = DOMAIN_KEYS.reduce((s, k) => s + state.domains[k].questions_correct, 0);
   const history = state.progress_history?.length ? state.progress_history : fallbackHistory;
   const days = daysUntil(state.user_profile.target_exam_date) ?? daysLeft;
+  const gains = gainsPerDomain(state);
+  const topGain = DOMAIN_KEYS.reduce((a, b) => (gains[b] > gains[a] ? b : a), DOMAIN_KEYS[0]);
+  const focusWeak = focus?.weak_topics?.[0];
   const examLabel = new Date(`${state.user_profile.target_exam_date}T00:00:00Z`).toLocaleDateString('nl-NL', {
     day: 'numeric',
     month: 'long',
     timeZone: 'UTC',
   });
 
+  const tabs: [Tab, string, number?][] = [
+    ['overzicht', 'Overzicht'],
+    ['oefenen', 'Oefenvragen'],
+    ['mentor', 'Mentor'],
+    ['fouten', 'Foutenanalyse', state.mistake_log?.length || undefined],
+    ['kennis', 'Kennisbank'],
+  ];
+
   return (
     <>
-      {/* 1. Hero: altijd donker, de rest volgt het thema (hybride) */}
-      <header className="hero">
-        <div className="hero-inner">
-          <nav className="nav">
-            <div className="brand">
-              <span className="brand-mark" aria-hidden="true">◆</span> CISM Mentor
-            </div>
-            <div className="nav-right">
-              <ThemeToggle />
-              <form action="/auth/signout" method="post">
-                <button className="chip" type="submit" title={email}>
-                  Uitloggen
-                </button>
-              </form>
-            </div>
-          </nav>
-
-          <div className="hero-main">
-            <div className="gauge" style={{ ['--pct' as string]: `${readiness}` }}>
-              <div className="gauge-inner">
-                <span className="gauge-num">{readiness}%</span>
-                <span className="gauge-label">readiness</span>
-              </div>
-            </div>
-            <div className="hero-text">
-              <p className="eyebrow">Van 0 naar 100</p>
-              <h1>Jouw weg naar het CISM-examen</h1>
-              <p className="hero-sub">
-                Nog {Math.max(0, TARGET - readiness)} punten tot examenniveau. Grootste winst nu:{' '}
-                <strong>{biggestGain(state)}</strong>.
-              </p>
-            </div>
+      {/* Vaste bovenbalk: merk, navigatie en instellingen op één plek */}
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22">
+                <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor" opacity="0.25" />
+                <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span>CISM Mentor</span>
           </div>
-
-          <div className="tiles">
-            <div className="tile">
-              <span className="tile-label">
-                Examen
-                {!editDate && (
-                  <button className="tile-edit" onClick={() => setEditDate(true)} title="Examendatum wijzigen">
-                    wijzig
-                  </button>
-                )}
-              </span>
-              {editDate ? (
-                <form
-                  className="date-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    saveExamDate();
-                  }}
-                >
-                  <input
-                    type="date"
-                    value={dateDraft}
-                    onChange={(e) => setDateDraft(e.target.value)}
-                    required
-                    aria-label="Examendatum"
-                  />
-                  <div className="date-actions">
-                    <button type="submit" className="chip chip-solid">
-                      Opslaan
-                    </button>
-                    <button
-                      type="button"
-                      className="chip"
-                      onClick={() => {
-                        setEditDate(false);
-                        setDateDraft(state.user_profile.target_exam_date);
-                      }}
-                    >
-                      Annuleer
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <span className="tile-value">
-                    {days === null ? '—' : days > 0 ? `${days} dagen` : days === 0 ? 'Vandaag!' : 'Geweest'}
-                  </span>
-                  <span className="tile-sub">{examLabel}</span>
-                </>
-              )}
-            </div>
-            <div className="tile">
-              <span className="tile-label">Geoefend</span>
-              <span className="tile-value">{attempted} vragen</span>
-              <span className="tile-sub">{attempted ? Math.round((correct / attempted) * 100) : 0}% goed</span>
-            </div>
-            <div className="tile">
-              <span className="tile-label">Focus</span>
-              <span className="tile-value">{DOMAIN_SHORT[focusKey] ?? '—'}</span>
-              <span className="tile-sub">{focus?.name ?? state.user_profile.current_focus_domain}</span>
-            </div>
-            <div className="tile">
-              <span className="tile-label">Technische reflex</span>
-              <span className="tile-value">{ea.technical_reflex_errors}×</span>
-              <span className="tile-sub">moet naar nul</span>
-            </div>
+          <nav className="tabs" aria-label="Onderdelen">
+            {tabs.map(([k, label, count]) => (
+              <button
+                key={k}
+                className={`tab ${tab === k ? 'active' : ''}`}
+                onClick={() => setTab(k)}
+                aria-current={tab === k ? 'page' : undefined}
+              >
+                {label}
+                {count ? <span className="tab-count">{count}</span> : null}
+                {k === 'mentor' && busy ? <span className="tab-dot" aria-label="mentor is bezig" /> : null}
+              </button>
+            ))}
+          </nav>
+          <div className="topbar-actions">
+            <ThemeToggle />
+            <form action="/auth/signout" method="post">
+              <button className="chip" type="submit" title={`Uitloggen (${email})`}>
+                Uitloggen
+              </button>
+            </form>
           </div>
         </div>
       </header>
 
-      <main className="page">
-        <nav className="tabs" aria-label="Onderdelen">
-          {(
-            [
-              ['overzicht', 'Overzicht'],
-              ['oefenen', 'Oefenvragen'],
-              ['fouten', `Foutenanalyse${state.mistake_log?.length ? ` (${state.mistake_log.length})` : ''}`],
-              ['kennis', 'Kennisbank'],
-            ] as const
-          ).map(([k, label]) => (
-            <button key={k} className={`tab ${tab === k ? 'active' : ''}`} onClick={() => setTab(k)} aria-current={tab === k}>
-              {label}
-            </button>
-          ))}
-        </nav>
+      {tab === 'overzicht' && (
+        <section className="hero">
+          <div className="hero-inner">
+            <div className="hero-main">
+              <div className="gauge" style={{ ['--pct' as string]: `${readiness}` }}>
+                <div className="gauge-inner">
+                  <span className="gauge-num">{readiness}%</span>
+                  <span className="gauge-label">readiness</span>
+                </div>
+              </div>
+              <div className="hero-text">
+                <p className="eyebrow">Van 0 naar 100</p>
+                <h1>Jouw weg naar het CISM-examen</h1>
+                <p className="hero-sub">
+                  {readiness >= TARGET
+                    ? 'Je zit op examenniveau. Blijf scherp met proefvragen op examenniveau.'
+                    : `Nog ${TARGET - readiness} punten tot examenniveau (${TARGET}).`}
+                </p>
+              </div>
+            </div>
+
+            <div className="tiles">
+              <div className="tile">
+                <span className="tile-label">
+                  Examen
+                  {!editDate && (
+                    <button className="tile-edit" onClick={() => setEditDate(true)} title="Examendatum wijzigen">
+                      wijzig
+                    </button>
+                  )}
+                </span>
+                {editDate ? (
+                  <form
+                    className="date-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      saveExamDate();
+                    }}
+                  >
+                    <input
+                      type="date"
+                      value={dateDraft}
+                      onChange={(e) => setDateDraft(e.target.value)}
+                      required
+                      aria-label="Examendatum"
+                    />
+                    <div className="date-actions">
+                      <button type="submit" className="chip chip-solid">
+                        Opslaan
+                      </button>
+                      <button
+                        type="button"
+                        className="chip"
+                        onClick={() => {
+                          setEditDate(false);
+                          setDateDraft(state.user_profile.target_exam_date);
+                        }}
+                      >
+                        Annuleer
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <span className="tile-value">
+                      {days === null ? '—' : days > 0 ? `${days} dagen` : days === 0 ? 'Vandaag!' : 'Geweest'}
+                    </span>
+                    <span className="tile-sub">streefdatum {examLabel}</span>
+                  </>
+                )}
+              </div>
+              <div className="tile">
+                <span className="tile-label">Geoefend</span>
+                <span className="tile-value">{attempted} vragen</span>
+                <span className="tile-sub">{attempted ? Math.round((correct / attempted) * 100) : 0}% goed</span>
+              </div>
+              <div className="tile">
+                <span className="tile-label">Focus</span>
+                <span className="tile-value">{DOMAIN_SHORT[focusKey] ?? '—'}</span>
+                <span className="tile-sub">{focus?.name ?? state.user_profile.current_focus_domain}</span>
+              </div>
+              <div className="tile">
+                <span className="tile-label">Technische reflex</span>
+                <span className="tile-value">{ea.technical_reflex_errors}×</span>
+                <span className="tile-sub">moet naar nul</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <main className={`page ${tab === 'overzicht' ? 'page-overlap' : ''}`}>
+        {notice && tab !== 'mentor' && <p className="warn">{notice}</p>}
 
         {tab === 'oefenen' && <Practice state={state} onState={setState} />}
         {tab === 'fouten' && <MistakeAnalysis state={state} busy={busy} onPractice={send} />}
         {tab === 'kennis' && <KnowledgeBase busy={busy} onAsk={send} />}
 
         {tab === 'overzicht' && (
-        <>
-        {/* 2. Visualisaties */}
-        <div className="grid grid-viz">
-          <section className="card">
-            <h2>Beheersing per domein</h2>
-            <p className="card-sub">De stippellijn is examenniveau (70). Hoe dichter je lijn daarbij komt, hoe beter.</p>
-            <DomainRadar state={state} />
-          </section>
-          <section className="card">
-            <h2>Readiness over tijd</h2>
-            <p className="card-sub">Je gewogen score per dag, richting de examendatum.</p>
-            <ReadinessTrend history={history} examDate={state.user_profile.target_exam_date} />
-          </section>
-        </div>
-
-        <div className="grid">
-          <section className="card">
-            <h2>Waar win je de meeste punten?</h2>
-            <p className="card-sub">
-              Readiness-punten die je wint als een domein examenniveau ({TARGET}) haalt: gewicht × wat je nog mist.
-            </p>
-            <GainBars state={state} />
-          </section>
-          <section className="card">
-            <h2>Mindset-meter</h2>
-            <p className="card-sub">Welk type fout maak je? Technische-reflexfouten horen naar nul te gaan.</p>
-            <ErrorBars state={state} />
-            <h3>Blind spots</h3>
-            <ul className="blindspots">
-              {ea.recent_blind_spots.map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          </section>
-        </div>
-
-        {/* 3. Domeinen + intel */}
-        <div className="grid">
-          <section className="card">
-            <h2>De 4 CISM-domeinen</h2>
-            <p className="card-sub">Klik op een rood onderwerp om er direct op te trainen.</p>
-            {DOMAIN_KEYS.map((key) => {
-              const d = state.domains[key];
-              const pct = d.questions_attempted ? Math.round((d.questions_correct / d.questions_attempted) * 100) : 0;
-              return (
-                <div key={key} className="domain">
-                  <div className="domain-head">
-                    <span>
-                      <strong>{DOMAIN_SHORT[key]}</strong> {d.name}{' '}
-                      <span className="muted small">({d.weight_percentage}%)</span>
-                    </span>
-                    <span className="score">{d.mastery_score}</span>
+          <>
+            {/* 1. Wat doe ik nu? + voortgang */}
+            <div className="grid grid-viz">
+              <section className="card next-step">
+                <h2>Volgende stap</h2>
+                <p className="card-sub">Waar je vandaag de meeste winst haalt.</p>
+                <dl className="facts">
+                  <div>
+                    <dt>Meeste punten te winnen</dt>
+                    <dd>
+                      <strong>{DOMAIN_SHORT[topGain]}</strong> {state.domains[topGain].name}{' '}
+                      <span className="gain">+{gains[topGain]}</span>
+                    </dd>
                   </div>
-                  <div className="track" title={`${d.mastery_score} van 100, examenniveau ${TARGET}`}>
-                    <div className="fill viz-s1" style={{ width: `${d.mastery_score}%` }} />
-                    <span className="track-target" style={{ left: `${TARGET}%` }} />
+                  <div>
+                    <dt>Focus van je mentor</dt>
+                    <dd>
+                      <strong>{DOMAIN_SHORT[focusKey] ?? '—'}</strong> {focus?.name ?? '—'}
+                      {focusWeak && <span className="muted"> · zwak: {focusWeak}</span>}
+                    </dd>
                   </div>
-                  <div className="muted small">
-                    {d.phase} · {d.questions_correct}/{d.questions_attempted} goed ({pct}%)
-                  </div>
-                  <div className="badges">
-                    {d.weak_topics.map((t) => (
-                      <button
-                        key={t}
-                        className="badge weak"
-                        disabled={busy}
-                        title="Train mij hierop"
-                        onClick={() => send(`Train mij op ${t} in Modus 1`)}
-                      >
-                        {t} →
-                      </button>
-                    ))}
-                    {d.mastered_topics.map((t) => (
-                      <span key={t} className="badge mastered">
-                        ✓ {t}
-                      </span>
-                    ))}
-                  </div>
+                </dl>
+                <div className="actions">
+                  <button onClick={() => setTab('oefenen')}>Oefen 10 vragen</button>
+                  {focusWeak && (
+                    <button className="ghost" disabled={busy} onClick={() => send(`Train mij op ${focusWeak} in Modus 1`)}>
+                      Train {focusWeak}
+                    </button>
+                  )}
                 </div>
-              );
-            })}
-          </section>
-
-          <section className="card">
-            <div className="card-head">
-              <h2>Wekelijkse intel</h2>
-              <button className="ghost" onClick={generateBriefing} disabled={intelBusy}>
-                {intelBusy ? 'Bezig (±1 min)…' : 'Genereer nu'}
-              </button>
+              </section>
+              <section className="card">
+                <h2>Readiness over tijd</h2>
+                <p className="card-sub">Je gewogen score per dag, richting de examendatum.</p>
+                <ReadinessTrend history={history} examDate={state.user_profile.target_exam_date} />
+              </section>
             </div>
-            {briefing ? (
-              <>
-                <p className="muted small">Week van {briefing.week_label}</p>
-                <div className="markdown briefing">
-                  <ReactMarkdown>{briefing.briefing_markdown}</ReactMarkdown>
-                </div>
-                {Array.isArray(briefing.sources) && briefing.sources.length > 0 && (
-                  <details className="sources">
-                    <summary>Bronnen ({briefing.sources.length})</summary>
-                    <ul>
-                      {(briefing.sources as { title?: string; uri?: string }[]).map((s, i) => (
-                        <li key={i}>
-                          <a href={s.uri} target="_blank" rel="noreferrer">
-                            {s.title || s.uri}
-                          </a>
-                        </li>
+
+            {/* 2. Domeinen + mindset */}
+            <div className="grid grid-main">
+              <section className="card">
+                <h2>De 4 CISM-domeinen</h2>
+                <p className="card-sub">
+                  Streep = examenniveau ({TARGET}). &quot;Te winnen&quot; = readiness-punten als het domein examenniveau
+                  haalt (gewicht × wat je nog mist). Klik op een rood onderwerp om erop te trainen.
+                </p>
+                {DOMAIN_KEYS.map((key) => {
+                  const d = state.domains[key];
+                  const pct = d.questions_attempted ? Math.round((d.questions_correct / d.questions_attempted) * 100) : 0;
+                  return (
+                    <div key={key} className="domain">
+                      <div className="domain-head">
+                        <span>
+                          <strong>{DOMAIN_SHORT[key]}</strong> {d.name}{' '}
+                          <span className="muted small">· {d.weight_percentage}% van het examen</span>
+                        </span>
+                        <span className="score">
+                          {d.mastery_score}
+                          <span className="muted small">/100</span>
+                        </span>
+                      </div>
+                      <div className="track" title={`${d.mastery_score} van 100, examenniveau ${TARGET}`}>
+                        <div className="fill viz-s1" style={{ width: `${d.mastery_score}%` }} />
+                        <span className="track-target" style={{ left: `${TARGET}%` }} />
+                      </div>
+                      <div className="domain-meta muted small">
+                        <span>
+                          {d.phase} · {d.questions_correct}/{d.questions_attempted} goed ({pct}%)
+                        </span>
+                        {gains[key] > 0 && (
+                          <span className={key === topGain ? 'gain' : ''}>+{gains[key]} te winnen</span>
+                        )}
+                      </div>
+                      <div className="badges">
+                        {d.weak_topics.map((t) => (
+                          <button
+                            key={t}
+                            className="badge weak"
+                            disabled={busy}
+                            title="Train mij hierop"
+                            onClick={() => send(`Train mij op ${t} in Modus 1`)}
+                          >
+                            {t} →
+                          </button>
+                        ))}
+                        {d.mastered_topics.map((t) => (
+                          <span key={t} className="badge mastered">
+                            ✓ {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </section>
+
+              <section className="card">
+                <h2>Mindset-meter</h2>
+                <p className="card-sub">Welk type fout maak je? Technische-reflexfouten horen naar nul te gaan.</p>
+                <ErrorBars state={state} />
+                {ea.recent_blind_spots.length > 0 && (
+                  <>
+                    <h3>Blind spots</h3>
+                    <ul className="blindspots">
+                      {ea.recent_blind_spots.map((b, i) => (
+                        <li key={i}>{b}</li>
                       ))}
                     </ul>
-                  </details>
+                  </>
                 )}
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    send(
-                      `Overhoor mij over het nieuws van deze week met 3 scenario-vragen op ISACA-niveau (één tegelijk). Dit is de briefing:\n\n${briefing.briefing_markdown}`,
-                    )
-                  }
-                >
-                  Overhoor mij over het nieuws van deze week
-                </button>
-              </>
-            ) : (
-              <p className="muted">
-                Nog geen briefing. Elke maandag om 07:00 komt er automatisch een nieuwe, of klik op &quot;Genereer
-                nu&quot;.
-              </p>
-            )}
-          </section>
-        </div>
+              </section>
+            </div>
 
-        </>
+            {/* 3. Intel */}
+            <section className="card">
+              <div className="card-head">
+                <div>
+                  <h2>Wekelijkse intel</h2>
+                  <p className="card-sub">Actueel securitynieuws, gekoppeld aan de CISM-domeinen.</p>
+                </div>
+                <button className="ghost" onClick={generateBriefing} disabled={intelBusy}>
+                  {intelBusy ? 'Bezig (±1 min)…' : 'Genereer nu'}
+                </button>
+              </div>
+              {briefing ? (
+                <>
+                  <p className="muted small">Week van {briefing.week_label}</p>
+                  <div className="markdown briefing">
+                    <ReactMarkdown>{briefing.briefing_markdown}</ReactMarkdown>
+                  </div>
+                  {Array.isArray(briefing.sources) && briefing.sources.length > 0 && (
+                    <details className="sources">
+                      <summary>Bronnen ({briefing.sources.length})</summary>
+                      <ul>
+                        {(briefing.sources as { title?: string; uri?: string }[]).map((s, i) => (
+                          <li key={i}>
+                            <a href={s.uri} target="_blank" rel="noreferrer">
+                              {s.title || s.uri}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      send(
+                        `Overhoor mij over het nieuws van deze week met 3 scenario-vragen op ISACA-niveau (één tegelijk). Dit is de briefing:\n\n${briefing.briefing_markdown}`,
+                      )
+                    }
+                  >
+                    Overhoor mij over het nieuws van deze week
+                  </button>
+                </>
+              ) : (
+                <p className="empty">
+                  Nog geen briefing. Elke maandag om 07:00 komt er automatisch een nieuwe, of klik op &quot;Genereer
+                  nu&quot;.
+                </p>
+              )}
+            </section>
+          </>
         )}
 
-      {/* Chat met de mentor */}
-      <section className="card chat" ref={chatRef}>
-        <div className="card-head">
-          <h2>Mentor</h2>
-          <button className="ghost" onClick={newConversation} disabled={busy || messages.length === 0}>
-            Nieuw gesprek
-          </button>
-        </div>
-        <div className="messages">
-          {messages.length === 0 && (
-            <div className="muted">
-              Begin met een vraag, klik op een zwak onderwerp hierboven, of probeer:
-              <div className="badges">
-                {[
-                  'Geef me een scenario-vraag over mijn focusdomein',
-                  'Leg Containment vs Eradication uit op ISACA-manier',
-                  'Waar sta ik nu en wat moet ik deze week doen?',
-                ].map((s) => (
-                  <button key={s} className="badge" onClick={() => send(s)}>
-                    {s}
-                  </button>
-                ))}
+        {/* Mentor: eigen tabblad. Onderwerp-knoppen elders openen dit tabblad automatisch. */}
+        {tab === 'mentor' && (
+          <section className="card chat">
+            <div className="card-head">
+              <div>
+                <h2>Mentor</h2>
+                <p className="card-sub">Uitleg, scenario-vragen en feedback op ISACA-manier.</p>
               </div>
+              <button className="ghost" onClick={newConversation} disabled={busy || messages.length === 0}>
+                Nieuw gesprek
+              </button>
             </div>
-          )}
-          {messages.map((m, i) => (
-            <div key={i} className={`msg ${m.role}`}>
-              {m.role === 'model' ? (
-                <div className="markdown">
-                  <ReactMarkdown>{m.content}</ReactMarkdown>
+            <div className="messages">
+              {messages.length === 0 && (
+                <div className="chat-empty">
+                  <p>Stel een vraag, of begin met een van deze:</p>
+                  <div className="suggestions">
+                    {[
+                      'Geef me een scenario-vraag over mijn focusdomein',
+                      'Leg Containment vs Eradication uit op ISACA-manier',
+                      'Waar sta ik nu en wat moet ik deze week doen?',
+                    ].map((s) => (
+                      <button key={s} className="suggestion" onClick={() => send(s)}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <div className="user-text">{m.content}</div>
               )}
+              {messages.map((m, i) => (
+                <div key={i} className={`msg ${m.role}`}>
+                  {m.role === 'model' ? (
+                    <div className="markdown">
+                      <ReactMarkdown>{m.content}</ReactMarkdown>
+                    </div>
+                  ) : (
+                    <div className="user-text">{m.content}</div>
+                  )}
+                </div>
+              ))}
+              {busy && <div className="msg model muted">Mentor denkt na…</div>}
+              <div ref={chatEndRef} />
             </div>
-          ))}
-          {busy && <div className="msg model muted">Mentor denkt na…</div>}
-          <div ref={chatEndRef} />
-        </div>
-        {notice && <p className="warn">{notice}</p>}
-        <form
-          className="composer"
-          onSubmit={(e) => {
-            e.preventDefault();
-            send(input);
-          }}
-        >
-          <textarea
-            value={input}
-            placeholder="Typ je antwoord of vraag… (Enter = versturen, Shift+Enter = nieuwe regel)"
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
+            {notice && <p className="warn">{notice}</p>}
+            <form
+              className="composer"
+              onSubmit={(e) => {
                 e.preventDefault();
                 send(input);
-              }
-            }}
-            rows={3}
-          />
-          <button type="submit" disabled={busy || !input.trim()}>
-            Verstuur
-          </button>
-        </form>
-      </section>
+              }}
+            >
+              <textarea
+                value={input}
+                placeholder="Typ je antwoord of vraag…"
+                aria-label="Bericht aan de mentor"
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    send(input);
+                  }
+                }}
+                rows={3}
+              />
+              <div className="composer-foot">
+                <span className="muted small">Enter = versturen · Shift+Enter = nieuwe regel</span>
+                <button type="submit" disabled={busy || !input.trim()}>
+                  Verstuur
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
       </main>
     </>
   );
+}
+
+/** Readiness-punten die je wint als een domein examenniveau haalt: gewicht × wat je nog mist. */
+function gainsPerDomain(state: CismState): Record<DomainKey, number> {
+  const out = {} as Record<DomainKey, number>;
+  for (const k of DOMAIN_KEYS) {
+    const d = state.domains[k];
+    out[k] = Math.round(((d.weight_percentage * Math.max(0, TARGET - d.mastery_score)) / 100) * 10) / 10;
+  }
+  return out;
 }
 
 function daysUntil(dateStr: string): number | null {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Amsterdam' }).format(new Date());
   const ms = Date.parse(`${dateStr}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`);
   return Number.isFinite(ms) ? Math.round(ms / 86_400_000) : null;
-}
-
-function biggestGain(state: CismState) {
-  let best = DOMAIN_KEYS[0];
-  let bestGain = -1;
-  for (const k of DOMAIN_KEYS) {
-    const d = state.domains[k];
-    const g = d.weight_percentage * Math.max(0, TARGET - d.mastery_score);
-    if (g > bestGain) {
-      bestGain = g;
-      best = k;
-    }
-  }
-  return `${DOMAIN_SHORT[best]} ${state.domains[best].name}`;
 }

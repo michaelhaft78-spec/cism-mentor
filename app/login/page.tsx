@@ -49,12 +49,24 @@ export default function LoginPage() {
   return (
     <main className="login">
       <div className="card login-card">
-        <h1>CISM Mentor</h1>
+        <div className="login-brand">
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28">
+              <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="currentColor" opacity="0.2" />
+              <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+              <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <h1>CISM Mentor</h1>
+        </div>
+        <p className="card-sub">Log in om verder te gaan met je examenvoorbereiding.</p>
         {status === 'sent' ? (
           <p className="ok">Check je mailbox en klik op de nieuwste link om in te loggen.</p>
         ) : (
           <form onSubmit={onSubmit}>
-            <input
+            <label>
+              E-mailadres
+              <input
               type="email"
               required
               autoComplete="email"
@@ -62,8 +74,11 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
+            </label>
             {mode === 'password' && (
-              <input
+              <label>
+                Wachtwoord
+                <input
                 type="password"
                 required
                 autoComplete="current-password"
@@ -71,6 +86,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              </label>
             )}
             <button type="submit" disabled={status === 'busy'}>
               {status === 'busy' ? 'Bezig…' : mode === 'password' ? 'Inloggen' : 'Stuur inloglink'}
