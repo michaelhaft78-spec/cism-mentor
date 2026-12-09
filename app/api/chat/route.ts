@@ -9,6 +9,7 @@ import {
   withMistakeFromUpdate,
   withTodaySnapshot,
 } from '@/lib/state';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { getOrCreateState, saveState } from '@/lib/user-state';
 
@@ -29,6 +30,9 @@ export async function POST(req: Request) {
   const userMessage = typeof body?.message === 'string' ? body.message.trim() : '';
   if (!userMessage) return NextResponse.json({ error: 'Leeg bericht' }, { status: 400 });
   if (userMessage.length > 8000) return NextResponse.json({ error: 'Bericht is te lang' }, { status: 400 });
+
+  const limited = await checkRateLimit(user.id, 'chat');
+  if (limited) return NextResponse.json({ error: limited }, { status: 429 });
 
   try {
     // 1. Huidige state + recente chatgeschiedenis ophalen
