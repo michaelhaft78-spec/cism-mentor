@@ -76,3 +76,27 @@ create policy "own messages insert" on public.chat_messages
   for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "own messages delete" on public.chat_messages
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- =====================================================================
+-- 4. Verbruikslog voor de rate limit (beschermt het Gemini-tegoed)
+-- Alleen de server (service role) schrijft hierin; de ingelogde gebruiker kan
+-- zijn eigen verbruik lezen, maar niet wijzigen of wissen. Zo valt de limiet
+-- niet te omzeilen met de publieke anon key.
+-- =====================================================================
+create table if not exists public.api_usage (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null check (action in ('chat', 'briefing')),
+  created_at timestamp with time zone default now()
+);
+create index if not exists api_usage_user_action_created_idx
+  on public.api_usage (user_id, action, created_at desc);
+
+revoke all on public.api_usage from anon, authenticated;
+grant select on public.api_usage to authenticated;
+grant all on public.api_usage to service_role;
+
+alter table public.api_usage enable row level security;
+drop policy if exists "own usage select" on public.api_usage;
+create policy "own usage select" on public.api_usage
+  for select to authenticated using ((select auth.uid()) = user_id);

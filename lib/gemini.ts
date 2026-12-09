@@ -116,6 +116,8 @@ export function describeGeminiError(e: unknown): string {
     return 'De gratis Gemini-limiet is bij alle modellen bereikt. Oefen intussen met de meerkeuzevragen in het tabblad Oefenvragen: die werken zonder Gemini.';
   if (isOverloaded(e))
     return 'Google Gemini is op dit moment overbelast (dat ligt niet aan jou of de app). Probeer het over een minuutje opnieuw.';
-  if (isModelUnavailable(e)) return `Geen bruikbaar Gemini-model gevonden. Details: ${msg.slice(0, 300)}`;
-  return `Gemini gaf een fout: ${msg.slice(0, 300)}`;
+  // Ruwe foutdetails alleen in de serverlogs, niet in de browser.
+  console.error('Gemini-fout:', msg);
+  if (isModelUnavailable(e)) return 'Geen bruikbaar Gemini-model gevonden. Details staan in de Vercel-logs.';
+  return 'Gemini gaf een onverwachte fout. Probeer het opnieuw; details staan in de Vercel-logs.';
 }

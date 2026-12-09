@@ -32,9 +32,13 @@ export default function LoginPage() {
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      // Alleen bestaande accounts krijgen een inloglink; er worden nooit nieuwe accounts aangemaakt.
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback`, shouldCreateUser: false },
     });
-    if (error) {
+    if (error && /signups? not allowed/i.test(error.message)) {
+      // Onbekend adres: zelfde melding als bij succes, zodat niemand kan uitzoeken welke adressen een account hebben.
+      setStatus('sent');
+    } else if (error) {
       setStatus('error');
       setMessage(
         /rate limit/i.test(error.message)

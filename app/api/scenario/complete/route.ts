@@ -28,6 +28,7 @@ export async function POST(req: Request) {
     await saveState(supabase, user.id, result.state);
     return NextResponse.json(result);
   } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : 'Opslaan mislukt' }, { status: 500 });
+    console.error('/api/scenario/complete fout:', e);
+    return NextResponse.json({ error: 'Opslaan mislukt' }, { status: 500 });
   }
 }
