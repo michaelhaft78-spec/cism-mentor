@@ -2,20 +2,10 @@
 import { useMemo, useState } from 'react';
 import type { CismState, ErrorType, MistakeEntry } from '@/lib/types';
 import { DOMAIN_KEYS } from '@/lib/state';
+import { ALL_ERROR_TYPES, COUNTED_ERROR_TYPES, ERROR_HINT, ERROR_LABEL, errorCount } from '@/lib/errors';
 
-export const ERROR_LABEL: Record<ErrorType, string> = {
-  technical_reflex: 'Technische reflex',
-  definition_knowledge: 'Definitiekennis',
-  misread_keyword: 'Sleutelwoord gemist',
-  other: 'Overig',
-};
-const ERROR_HINT: Record<ErrorType, string> = {
-  technical_reflex: 'Je koos een technische oplossing waar ISACA eerst governance, risico of proces wil zien.',
-  definition_knowledge: 'Je kende de ISACA-definitie of de juiste volgorde niet.',
-  misread_keyword: 'Je las over FIRST / BEST / MOST / PRIMARY heen.',
-  other: 'Een andere oorzaak.',
-};
-const TYPES: ErrorType[] = ['technical_reflex', 'definition_knowledge', 'misread_keyword', 'other'];
+export { ERROR_LABEL };
+const TYPES = ALL_ERROR_TYPES;
 const SHORT: Record<string, string> = {
   domain_1_governance: 'D1',
   domain_2_risk_management: 'D2',
@@ -38,7 +28,7 @@ export default function MistakeAnalysis({
 
   const matrix = useMemo(() => {
     const m: Record<string, Record<string, number>> = {};
-    for (const d of DOMAIN_KEYS) m[d] = { technical_reflex: 0, definition_knowledge: 0, misread_keyword: 0, other: 0 };
+    for (const d of DOMAIN_KEYS) m[d] = Object.fromEntries(TYPES.map((t) => [t, 0]));
     for (const e of log) if (m[e.domain]) m[e.domain][e.error_type] = (m[e.domain][e.error_type] ?? 0) + 1;
     return m;
   }, [log]);
@@ -56,11 +46,7 @@ export default function MistakeAnalysis({
     .reverse();
 
   const ea = state.error_analytics;
-  const counters = [
-    { t: 'technical_reflex' as const, n: ea.technical_reflex_errors },
-    { t: 'definition_knowledge' as const, n: ea.definition_knowledge_errors },
-    { t: 'misread_keyword' as const, n: ea.misread_keyword_errors },
-  ];
+  const counters = COUNTED_ERROR_TYPES.map((t) => ({ t, n: errorCount(ea, t) }));
   const biggest = counters.slice().sort((a, b) => b.n - a.n)[0];
 
   const practice = (e: MistakeEntry) =>

@@ -33,6 +33,9 @@ export interface CismState {
     technical_reflex_errors: number;
     definition_knowledge_errors: number;
     misread_keyword_errors: number;
+    wrong_sequence_errors: number;
+    role_mandate_errors: number;
+    tradeoff_errors: number;
     recent_blind_spots: string[];
   };
   weekly_intel_log: IntelLogEntry[];
@@ -64,7 +67,14 @@ export interface QuizProgress {
   topic_streaks: Record<string, number>;
 }
 
-export type ErrorType = 'technical_reflex' | 'definition_knowledge' | 'misread_keyword' | 'other';
+export type ErrorType =
+  | 'technical_reflex'
+  | 'definition_knowledge'
+  | 'misread_keyword'
+  | 'wrong_sequence'
+  | 'role_mandate'
+  | 'tradeoff'
+  | 'other';
 
 export interface MistakeEntry {
   date: string; // YYYY-MM-DD

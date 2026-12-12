@@ -301,7 +301,7 @@ export default function Practice({ state, onState }: { state: CismState; onState
         </div>
         <div className="mistake-meta">
           <span className="pill">{SHORT[q.domain]}</span>
-          <span className="pill">{q.topic}</span>
+          <span className="pill">{q.subtopic ? `${q.subtopic} · ` : ''}{q.topic}</span>
           <span className={`pill pill-level level-${q.level}`}>{LEVEL_NL[q.level]}</span>
           <span className="pill pill-key">Sleutelwoord: {KEYWORD_NL[q.keyword]}</span>
         </div>

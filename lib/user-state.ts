@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { INITIAL_STATE } from './initial-state';
+import { migrateTopics } from './outline';
 import { DOMAIN_KEYS, normalizeState } from './state';
 import type { CismState } from './types';
 
@@ -35,7 +36,7 @@ export async function getOrCreateState(supabase: SupabaseClient, userId: string)
       scenario_progress:
         stored.scenario_progress && typeof stored.scenario_progress === 'object' ? stored.scenario_progress : {},
     };
-    return normalizeState(base, base);
+    return migrateTopics(normalizeState(base, base));
   }
 
   const { error: insertError } = await supabase

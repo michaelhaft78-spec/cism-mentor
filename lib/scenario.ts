@@ -1,16 +1,13 @@
 import type { Scenario } from './scenarios';
 import { maxScore } from './scenarios';
 import { computeReadiness, todayInAmsterdam, withTodaySnapshot } from './state';
+import { ERROR_COUNTER } from './errors';
+import { trackingTopic } from './outline';
 import type { CismState, ErrorType, MistakeEntry } from './types';
 
 const MAX_BLIND_SPOTS = 5;
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 const phaseOf = (m: number) => (m <= 30 ? 'Fundament' : m <= 70 ? 'Toepassing & Context' : 'Examen-meesterschap');
-const COUNTER: Record<Exclude<ErrorType, 'other'>, 'technical_reflex_errors' | 'definition_knowledge_errors' | 'misread_keyword_errors'> = {
-  technical_reflex: 'technical_reflex_errors',
-  definition_knowledge: 'definition_knowledge_errors',
-  misread_keyword: 'misread_keyword_errors',
-};
 /** Punten op je domeinscore per keuze (STATE PROTOCOL: goed +2..+5, fout -1..-2). */
 const MASTERY_DELTA: Record<number, number> = { 3: 2, 1: 0, 0: -1 };
 
@@ -51,25 +48,26 @@ export function applyScenarioResult(
 
   scenario.steps.forEach((step, i) => {
     const o = picked[i];
+    const topic = trackingTopic(step.topic, scenario.domain);
     delta += MASTERY_DELTA[o.points];
     if (o.points === 3) {
       good += 1;
       return;
     }
     // Ook een "verdedigbaar maar niet het beste" antwoord is op het examen gewoon fout.
-    mastered = mastered.filter((t) => t !== step.topic);
-    if (!weak.includes(step.topic)) weak.push(step.topic);
+    mastered = mastered.filter((t) => t !== topic);
+    if (!weak.includes(topic)) weak.push(topic);
     const et = o.error_type ?? 'other';
-    if (et !== 'other') ea[COUNTER[et]] += 1;
+    if (et !== 'other') ea[ERROR_COUNTER[et]] += 1;
     ea.recent_blind_spots = [
-      ...ea.recent_blind_spots.filter((s) => !s.startsWith(`${step.topic}:`)),
-      `${step.topic}: ${o.why}`.slice(0, 160),
+      ...ea.recent_blind_spots.filter((s) => !s.startsWith(`${topic}:`)),
+      `${topic}: ${o.why}`.slice(0, 160),
     ].slice(-MAX_BLIND_SPOTS);
     const best = step.options.find((x) => x.points === 3);
     mistakes.push({
       date: todayInAmsterdam(),
       domain: scenario.domain,
-      topic: step.topic,
+      topic: topic,
       error_type: et,
       question: `Scenario "${scenario.title}" (${step.time}): ${step.question}`,
       your_answer: o.text,
