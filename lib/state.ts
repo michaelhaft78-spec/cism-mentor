@@ -1,4 +1,5 @@
 import type { CismState, DomainKey, DomainState, MistakeEntry } from './types';
+import { ALL_ERROR_TYPES } from './errors';
 
 export const DOMAIN_KEYS: DomainKey[] = [
   'domain_1_governance',
@@ -147,6 +148,9 @@ export function normalizeState(candidate: unknown, previous: CismState): CismSta
       technical_reflex_errors: nonNeg(ce.technical_reflex_errors, pe.technical_reflex_errors),
       definition_knowledge_errors: nonNeg(ce.definition_knowledge_errors, pe.definition_knowledge_errors),
       misread_keyword_errors: nonNeg(ce.misread_keyword_errors, pe.misread_keyword_errors),
+      wrong_sequence_errors: nonNeg(ce.wrong_sequence_errors, pe.wrong_sequence_errors ?? 0),
+      role_mandate_errors: nonNeg(ce.role_mandate_errors, pe.role_mandate_errors ?? 0),
+      tradeoff_errors: nonNeg(ce.tradeoff_errors, pe.tradeoff_errors ?? 0),
       recent_blind_spots: strArr(ce.recent_blind_spots, pe.recent_blind_spots).slice(-MAX_BLIND_SPOTS),
     },
     // Het intel-log wordt door de server (cron) gevuld; de chat mag alleen
@@ -190,7 +194,6 @@ export function stateForModel(
   return rest;
 }
 
-const ERROR_TYPES = ['technical_reflex', 'definition_knowledge', 'misread_keyword', 'other'] as const;
 const str = (v: unknown, max = 600) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 /**
@@ -204,7 +207,7 @@ export function withMistakeFromUpdate(state: CismState, parsed: unknown): CismSt
     date: todayInAmsterdam(),
     domain: DOMAIN_KEYS.includes(la.domain) ? la.domain : state.user_profile.current_focus_domain,
     topic: str(la.topic, 120) || 'Onbekend onderwerp',
-    error_type: (ERROR_TYPES as readonly string[]).includes(la.error_type) ? la.error_type : 'other',
+    error_type: (ALL_ERROR_TYPES as readonly string[]).includes(la.error_type) ? la.error_type : 'other',
     question: str(la.question) || '(geen samenvatting)',
     your_answer: str(la.your_answer, 300) || undefined,
     correct_answer: str(la.correct_answer, 300) || undefined,

@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "check:questions": "npx -y tsx scripts/check-questions.ts",
+    "import:questions": "npx -y tsx scripts/import-questions.ts",
     "check:scenarios": "npx -y tsx scripts/check-scenarios.ts",
     "check:diagrams": "npx -y tsx scripts/check-diagrams.ts"
   },

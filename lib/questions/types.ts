@@ -18,6 +18,8 @@ export interface Question {
   domain: DomainKey;
   level: QuestionLevel;
   topic: string;
+  /** Officieel subtopic-ID uit de exam outline (bijv. 2A.3), zie lib/outline.ts. Wordt in index.ts ingevuld. */
+  subtopic?: string;
   keyword: QuestionKeyword;
   question: string;
   options: QuestionOption[];

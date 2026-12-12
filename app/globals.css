@@ -23,6 +23,9 @@
   --s1: #2a78d6;
   --s2: #eb6834;
   --s3: #1baf7a;
+  --s4: #7c4fd0;
+  --s5: #b7860b;
+  --s6: #c2417f;
   --grid: #e6e9f0;
   --axis: #c9cfda;
   --ref: #8a93a6;
@@ -58,6 +61,9 @@
     --s1: #3987e5;
     --s2: #d95926;
     --s3: #199e70;
+  --s4: #9a72e6;
+  --s5: #d4a21f;
+  --s6: #dc5f9d;
     --grid: #242d3d;
     --axis: #3a4558;
     --ref: #8d97ab;
@@ -87,6 +93,9 @@
   --s1: #3987e5;
   --s2: #d95926;
   --s3: #199e70;
+  --s4: #9a72e6;
+  --s5: #d4a21f;
+  --s6: #dc5f9d;
   --grid: #242d3d;
   --axis: #3a4558;
   --ref: #8d97ab;
@@ -275,6 +284,9 @@ input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--acc
 .viz-s1 { background: var(--s1); }
 .viz-s2 { background: var(--s2); }
 .viz-s3 { background: var(--s3); }
+.viz-s4 { background: var(--s4); }
+.viz-s5 { background: var(--s5); }
+.viz-s6 { background: var(--s6); }
 
 /* fouttypes */
 .errbars { display: flex; flex-direction: column; gap: 12px; }
@@ -392,7 +404,10 @@ select {
 .pill { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); white-space: nowrap; }
 .pill-technical_reflex { background: var(--danger-soft); color: var(--danger); }
 .pill-definition_knowledge { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
-.pill-misread_keyword { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
+.pill-misread_keyword,
+.pill-wrong_sequence,
+.pill-role_mandate,
+.pill-tradeoff { background: var(--card-2); color: var(--text-2); border: 1px solid var(--border); }
 .small-btn { font-size: 0.82rem; padding: 0.35rem 0.75rem; }
 
 /* ---------------- Kennisbank ---------------- */

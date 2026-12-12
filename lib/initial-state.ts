@@ -56,6 +56,9 @@ export const INITIAL_STATE: CismState = {
     technical_reflex_errors: 7,
     definition_knowledge_errors: 4,
     misread_keyword_errors: 3,
+    wrong_sequence_errors: 0,
+    role_mandate_errors: 0,
+    tradeoff_errors: 0,
     recent_blind_spots: [
       'Kiest te snel voor een technische fix (bijv. firewall aanpassen) voordat risk assessment of management goedkeuring plaatsvindt.',
       "Mist het sleutelwoord 'FIRST' in incident response scenario's.",

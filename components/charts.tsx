@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { COUNTED_ERROR_TYPES, ERROR_HINT, ERROR_LABEL, errorCount } from '@/lib/errors';
 import type { CismState, DomainKey, ProgressPoint } from '@/lib/types';
 
 /** Examenniveau: vanaf 71 zit je in de fase "Examen-meesterschap". */
@@ -268,11 +269,7 @@ export function GainBars({ state }: { state: CismState }) {
 /* ------------------------------------------------------------------ */
 export function ErrorBars({ state }: { state: CismState }) {
   const ea = state.error_analytics;
-  const rows = [
-    { label: 'Technische reflex', value: ea.technical_reflex_errors, cls: 'viz-s1', hint: 'Koos een technische fix i.p.v. governance/proces' },
-    { label: 'Definitiekennis', value: ea.definition_knowledge_errors, cls: 'viz-s2', hint: 'Kende de ISACA-definitie of volgorde niet' },
-    { label: 'Sleutelwoord gemist', value: ea.misread_keyword_errors, cls: 'viz-s3', hint: 'Las over FIRST / BEST / MOST heen' },
-  ];
+  const rows = COUNTED_ERROR_TYPES.map((t, i) => ({ label: ERROR_LABEL[t], value: errorCount(ea, t), cls: `viz-s${i + 1}`, hint: ERROR_HINT[t] }));
   const total = rows.reduce((s, r) => s + r.value, 0) || 1;
   return (
     <div className="errbars">
