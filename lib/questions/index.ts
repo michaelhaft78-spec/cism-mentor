@@ -7,6 +7,7 @@ import { D4_EXTRA } from './d4-extra';
 import { D1_ARCHITECTURE } from './d1-architecture';
 import { D3_ARCHITECTURE } from './d3-architecture';
 import { IMPORT_MICHAEL1 } from './import-michael1';
+import { IMPORT_MICHAEL2 } from './import-michael2';
 import { subtopicFor } from '../outline';
 import type { Question } from './types';
 
@@ -15,10 +16,10 @@ export type { Question, QuestionLevel } from './types';
 const DOMAIN_ORDER = ['domain_1_governance', 'domain_2_risk_management', 'domain_3_security_program', 'domain_4_incident_management'];
 
 /**
- * 278 vragen, elk met een zwaarte (basis / gemiddeld / examen). Sinds de CISM-outline van 3 november 2026
+ * 297 vragen, elk met een zwaarte (basis / gemiddeld / examen). Sinds de CISM-outline van 3 november 2026
  * extra vragen over enterprise architecture (D1) en information security architecture (D3). Eigen vragen van Michael komen via scripts/import-questions.ts in import-*.ts.
  */
-export const QUESTIONS: Question[] = [...D1_D2, ...D3_D4, ...D1_EXTRA, ...D2_EXTRA, ...D3_EXTRA, ...D4_EXTRA, ...D1_ARCHITECTURE, ...D3_ARCHITECTURE, ...IMPORT_MICHAEL1]
+export const QUESTIONS: Question[] = [...D1_D2, ...D3_D4, ...D1_EXTRA, ...D2_EXTRA, ...D3_EXTRA, ...D4_EXTRA, ...D1_ARCHITECTURE, ...D3_ARCHITECTURE, ...IMPORT_MICHAEL1, ...IMPORT_MICHAEL2]
   .map((q) => ({ ...q, subtopic: subtopicFor(q.topic, q.domain)?.id ?? '' }))
   .sort(
   (a, b) => DOMAIN_ORDER.indexOf(a.domain) - DOMAIN_ORDER.indexOf(b.domain) || a.id.localeCompare(b.id),
