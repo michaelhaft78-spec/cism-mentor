@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { SCENARIOS, maxScore, type Scenario, type ScenarioOption, type ScenarioSkill } from '@/lib/scenarios';
+import type { ScenarioImage } from '@/lib/scenarios/types';
 import type { CismState } from '@/lib/types';
 import { ERROR_LABEL } from './MistakeAnalysis';
 import { getDiagram } from '@/lib/diagrams';
@@ -156,6 +157,7 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
           <h2>{scenario.title}</h2>
           <h3>Jouw rol</h3>
           <p>{scenario.role}</p>
+          {scenario.image && <ScenarioPicture image={scenario.image} priority />}
           <div className="scenario-story">
             <span className="scenario-time">Start</span>
             <p>{scenario.intro}</p>
@@ -281,6 +283,7 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
             ))}
           </ol>
 
+          {scenario.endImage && <ScenarioPicture image={scenario.endImage} />}
           <p className="exam-tip">{scenario.takeaway}</p>
 
           {diagram && (
@@ -354,6 +357,7 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
             visited={scenario.steps.slice(0, idx).map((st) => st.phase ?? '')}
           />
         )}
+        {step.image && <ScenarioPicture key={step.id} image={step.image} priority />}
         <div className="scenario-story">
           <span className="scenario-time">{step.time}</span>
           <p>{step.situation}</p>
@@ -424,6 +428,20 @@ export default function Scenarios({ state, onState, busy, onAsk }: Props) {
  * Koppelt je keuzes aan de blind spots uit je mentorprofiel. Werkt per scenario op basis van
  * skill-labels en onderwerpen, zodat nieuwe scenario's automatisch meedoen.
  */
+function ScenarioPicture({ image, priority }: { image: ScenarioImage; priority?: boolean }) {
+  return (
+    <img
+      className="scenario-img"
+      src={image.src}
+      alt={image.alt}
+      width={1600}
+      height={900}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  );
+}
+
 function blindSpotReport(s: Scenario, chosen: ScenarioOption[]) {
   const steps = s.steps.map((st, i) => ({ st, o: chosen[i] }));
   const out: { label: string; ok: boolean; detail: string }[] = [];

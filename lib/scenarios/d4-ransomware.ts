@@ -9,6 +9,8 @@ export const D4_RANSOMWARE: Scenario = {
   id: 'd4-ransomware-3-servers',
   domain: 'domain_4_incident_management',
   diagram: 'ir-first',
+  image: { src: '/scenarios/d4-ransomware/00-start.webp', alt: 'Drie medewerkers bekijken rode bestandspictogrammen terwijl een collega telefoneert.' },
+  endImage: { src: '/scenarios/d4-ransomware/08-afsluiting.webp', alt: 'Vrachtwagens verlaten het depot. Boven het gebouw staat een turquoise netwerk met een extra ring rond één knooppunt.' },
   title: 'Ransomware op drie servers',
   summary: 'Maandagochtend, orderverwerking ligt stil. Jij leidt de respons als information security manager.',
   role:
@@ -25,6 +27,7 @@ export const D4_RANSOMWARE: Scenario = {
   steps: [
     {
       id: 'triage',
+      image: { src: '/scenarios/d4-ransomware/01-triage.webp', alt: 'In de gang ziet de beveiligingsmanager één oranje stip op de netwerkkaart van haar tablet.' },
       phase: 'triage',
       time: 'Maandag 07:40',
       situation:
@@ -83,6 +86,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'containment',
+      image: { src: '/scenarios/d4-ransomware/02-containment.webp', alt: 'Drie servers gloeien rood. Een oranje lijn loopt richting een vierde server.' },
       phase: 'containment',
       time: 'Maandag 08:00',
       situation:
@@ -135,6 +139,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'escalation',
+      image: { src: '/scenarios/d4-ransomware/03-escalatie.webp', alt: 'Chauffeurs wachten naast stilstaande vrachtwagens terwijl een manager op het kantoor af loopt.' },
       phase: 'escalation',
       time: 'Maandag 08:30',
       situation:
@@ -190,6 +195,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'recovery-priority',
+      image: { src: '/scenarios/d4-ransomware/04-herstelvolgorde.webp', alt: 'Drie afdelingsvertegenwoordigers wijzen naar hun stukken terwijl de voorzitter luistert.' },
       phase: 'recovery',
       time: 'Maandag 10:00',
       situation:
@@ -242,6 +248,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'eradication',
+      image: { src: '/scenarios/d4-ransomware/05-eradication.webp', alt: 'Een beheerder houdt een back-upschijf klaar. Twee analisten bekijken een oplichtend spoor.' },
       phase: 'eradication',
       time: 'Maandag 13:00',
       situation:
@@ -297,6 +304,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'ransom',
+      image: { src: '/scenarios/d4-ransomware/06-losgeld.webp', alt: 'De directeur bekijkt een rood oplichtend bericht. Tussen hem en de beveiligingsmanager ligt een gesloten dossier.' },
       phase: 'escalation',
       time: 'Maandag 15:00',
       situation:
@@ -352,6 +360,7 @@ export const D4_RANSOMWARE: Scenario = {
     },
     {
       id: 'pir',
+      image: { src: '/scenarios/d4-ransomware/07-pir.webp', alt: 'Een medewerker bespreekt een tijdlijn op het bord. Een collega kijkt opzij en buiten rijden weer vrachtwagens.' },
       phase: 'review',
       time: 'Twee weken later',
       situation:
