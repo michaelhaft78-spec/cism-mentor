@@ -1,15 +1,12 @@
 import type { Scenario } from './scenarios';
 import { maxScore } from './scenarios';
-import { computeReadiness, todayInAmsterdam, withTodaySnapshot } from './state';
+import { todayInAmsterdam, withTodaySnapshot } from './state';
+import { withEvidenceScores } from './readiness';
 import { ERROR_COUNTER } from './errors';
 import { trackingTopic } from './outline';
 import type { CismState, ErrorType, MistakeEntry } from './types';
 
 const MAX_BLIND_SPOTS = 5;
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-const phaseOf = (m: number) => (m <= 30 ? 'Fundament' : m <= 70 ? 'Toepassing & Context' : 'Examen-meesterschap');
-/** Punten op je domeinscore per keuze (STATE PROTOCOL: goed +2..+5, fout -1..-2). */
-const MASTERY_DELTA: Record<number, number> = { 3: 2, 1: 0, 0: -1 };
 
 /**
  * Verwerkt een afgerond scenario. choices[i] = gekozen optie (oorspronkelijke index) bij stap i.
@@ -34,6 +31,7 @@ export function applyScenarioResult(
     attempts: (prev?.attempts ?? 0) + 1,
     date: todayInAmsterdam(),
     last_points: Object.fromEntries(scenario.steps.map((s, i) => [s.id, picked[i].points])),
+    first_points: prev ? prev.first_points : Object.fromEntries(scenario.steps.map((s, i) => [s.id, picked[i].points])),
   };
   let next: CismState = { ...state, scenario_progress: { ...progress, [scenario.id]: result } };
   if (!counted) return { state: next, score, percent, counted };
@@ -43,13 +41,11 @@ export function applyScenarioResult(
   let mastered = d.mastered_topics.slice();
   const ea = { ...state.error_analytics };
   const mistakes: MistakeEntry[] = [];
-  let delta = 0;
   let good = 0;
 
   scenario.steps.forEach((step, i) => {
     const o = picked[i];
     const topic = trackingTopic(step.topic, scenario.domain);
-    delta += MASTERY_DELTA[o.points];
     if (o.points === 3) {
       good += 1;
       return;
@@ -76,13 +72,10 @@ export function applyScenarioResult(
     });
   });
 
-  const mastery = clamp(d.mastery_score + delta);
   const domains = {
     ...state.domains,
     [scenario.domain]: {
       ...d,
-      mastery_score: mastery,
-      phase: phaseOf(mastery),
       questions_attempted: d.questions_attempted + scenario.steps.length,
       questions_correct: d.questions_correct + good,
       weak_topics: weak,
@@ -94,7 +87,6 @@ export function applyScenarioResult(
     domains,
     error_analytics: ea,
     mistake_log: [...(state.mistake_log ?? []), ...mistakes].slice(-300),
-    user_profile: { ...state.user_profile, overall_readiness_score: computeReadiness(domains) },
   };
-  return { state: withTodaySnapshot(next), score, percent, counted };
+  return { state: withTodaySnapshot(withEvidenceScores(next)), score, percent, counted };
 }

@@ -232,6 +232,10 @@ export default function Dashboard({ email, initialState, daysLeft, briefing, ini
                     ? 'Je zit op examenniveau. Blijf scherp met proefvragen op examenniveau.'
                     : `Nog ${TARGET - readiness} punten tot examenniveau (${TARGET}).`}
                 </p>
+                <p className="hero-sub" style={{ fontSize: '0.85em', opacity: 0.8 }}>
+                  Gemeten aan je eerste poging per oefenvraag en scenariostap. Examenvragen tellen zwaarder, herhalingen
+                  niet. Met weinig gemaakte vragen blijft de score voorzichtig.
+                </p>
               </div>
             </div>
 
