@@ -7,6 +7,14 @@ import type { QuestionKeyword } from '../questions/types';
  */
 export type ScenarioSkill = 'first' | 'reflex' | 'business' | 'role' | 'lifecycle';
 
+/** Illustratie bij het verhaal. Toont de situatie, nooit het antwoord. Bestand staat in public/. */
+export interface ScenarioImage {
+  /** Pad vanaf de site-root, bv. /scenarios/d4-ransomware/01-triage.webp (16:9). */
+  src: string;
+  /** Beschrijving voor schermlezers. */
+  alt: string;
+}
+
 export interface ScenarioOption {
   text: string;
   /** 3 = het ISACA-antwoord, 1 = verdedigbaar maar niet het BESTE/EERSTE, 0 = fout. */
@@ -36,6 +44,8 @@ export interface ScenarioStep {
   lesson: string;
   /** Fase uit het diagram van het scenario (Diagram.phases[].id); licht op in de fasebalk en het diagram. */
   phase?: string;
+  /** Beeld boven het verhaal van deze stap. */
+  image?: ScenarioImage;
 }
 
 export interface Scenario {
@@ -51,6 +61,10 @@ export interface Scenario {
   steps: ScenarioStep[];
   /** Id van een diagram uit lib/diagrams dat bij dit scenario hoort (fasebalk + uitleg). */
   diagram?: string;
+  /** Beeld op het startscherm, boven de intro. */
+  image?: ScenarioImage;
+  /** Beeld op het eindscherm, bij de takeaway. */
+  endImage?: ScenarioImage;
   /** Afsluitende boodschap: de rode draad van het scenario. */
   takeaway: string;
 }
