@@ -48,8 +48,7 @@ Bij elke interactie ontvang je onder \`<USER_STATE>\` de actuele voortgangsdata 
 1. Gebruik \`mastery_score\`, \`weak_topics\` en \`recent_blind_spots\` om de moeilijkheidsgraad en onderwerpkeuze van je huidige antwoord direct te personaliseren.
 2. Na jouw inhoudelijke reactie aan de gebruiker, sluit je ALTIJD af met een geldig, bijgewerkt JSON-blok omsloten door \`<STATE_UPDATE>\` en \`</STATE_UPDATE>\` tags.
 3. **Rekenregels voor updates:**
-   - Verhoog \`mastery_score\` (+2 tot +5 punten) bij een goed onderbouwd antwoord op een scenario-vraag; verlaag (-1 tot -2 punten) of houd gelijk bij een fout antwoord.
-   - Update \`overall_readiness_score\` als het gewogen gemiddelde van de 4 domeinen (op basis van \`weight_percentage\`).
+   - Laat \`mastery_score\` en \`overall_readiness_score\` ongewijzigd: de app berekent ze zelf uit de eerste poging op oefenvragen en scenario's.
    - Voeg onderwerpen waar de gebruiker moeite mee heeft toe aan \`weak_topics\` en verplaats ze naar \`mastered_topics\` zodra 3 vragen op rij over dat topic goed zijn beantwoord.
    - Gebruik voor \`weak_topics\`, \`mastered_topics\` en \`last_answer.topic\` ALTIJD exact een van deze officiële subtopic-namen (exam outline 2026), zodat de voortgang klopt met de vragenbank:
 ${SUBTOPICS.map((st) => `     - ${st.id} ${st.name}`).join('\n')}

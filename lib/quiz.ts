@@ -1,18 +1,18 @@
 import type { Question } from './questions/types';
-import { computeReadiness, todayInAmsterdam, withTodaySnapshot } from './state';
+import { todayInAmsterdam, withTodaySnapshot } from './state';
+import { withEvidenceScores } from './readiness';
 import { ERROR_COUNTER } from './errors';
 import { trackingTopic } from './outline';
 import type { CismState, ErrorType } from './types';
 
 const MAX_BLIND_SPOTS = 5;
 const MASTERY_STREAK = 3;
-const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
-const phaseOf = (m: number) => (m <= 30 ? 'Fundament' : m <= 70 ? 'Toepassing & Context' : 'Examen-meesterschap');
 
 
 /**
  * Verwerkt één antwoord op een meerkeuzevraag uit de vragenbank, volgens het STATE PROTOCOL:
- * goed +3, fout -1, beheerst na 3 keer goed op rij, fouten in de foutenanalyse.
+ * domeinscore uit de eerste poging per vraag (lib/readiness.ts), beheerst na 3 keer goed op rij, fouten in de
+ * foutenanalyse.
  */
 export function applyQuizAnswer(state: CismState, q: Question, choice: number): { state: CismState; correct: boolean } {
   const correct = choice === q.correct;
@@ -33,13 +33,10 @@ export function applyQuizAnswer(state: CismState, q: Question, choice: number): 
     if (!weak.includes(topic)) weak.push(topic);
   }
 
-  const mastery = clamp(prev.mastery_score + (correct ? 3 : -1));
   const domains = {
     ...state.domains,
     [q.domain]: {
       ...prev,
-      mastery_score: mastery,
-      phase: phaseOf(mastery),
       questions_attempted: prev.questions_attempted + 1,
       questions_correct: prev.questions_correct + (correct ? 1 : 0),
       weak_topics: weak,
@@ -78,9 +75,9 @@ export function applyQuizAnswer(state: CismState, q: Question, choice: number): 
     mistake_log: mistakeLog,
     quiz_progress: {
       results: { ...progress.results, [q.id]: correct },
+      first: q.id in (progress.first ?? {}) ? progress.first : { ...progress.first, [q.id]: correct },
       topic_streaks: { ...progress.topic_streaks, [topic]: streak },
     },
-    user_profile: { ...state.user_profile, overall_readiness_score: computeReadiness(domains) },
   };
-  return { state: withTodaySnapshot(next), correct };
+  return { state: withTodaySnapshot(withEvidenceScores(next)), correct };
 }

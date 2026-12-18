@@ -2,6 +2,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { INITIAL_STATE } from './initial-state';
 import { migrateTopics } from './outline';
+import { withEvidenceScores } from './readiness';
 import { DOMAIN_KEYS, normalizeState } from './state';
 import type { CismState } from './types';
 
@@ -31,12 +32,13 @@ export async function getOrCreateState(supabase: SupabaseClient, userId: string)
           ? {
               results: stored.quiz_progress.results ?? {},
               topic_streaks: stored.quiz_progress.topic_streaks ?? {},
+              first: stored.quiz_progress.first,
             }
           : { results: {}, topic_streaks: {} },
       scenario_progress:
         stored.scenario_progress && typeof stored.scenario_progress === 'object' ? stored.scenario_progress : {},
     };
-    return migrateTopics(normalizeState(base, base));
+    return withEvidenceScores(migrateTopics(normalizeState(base, base)));
   }
 
   const { error: insertError } = await supabase

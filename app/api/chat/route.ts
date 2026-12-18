@@ -1,3 +1,4 @@
+import { withEvidenceScores } from '@/lib/readiness';
 import { NextResponse } from 'next/server';
 import { describeGeminiError, generateWithFallback } from '@/lib/gemini';
 import { MASTER_SYSTEM_PROMPT } from '@/lib/master-prompt';
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
     if (block) {
       try {
         const parsed = parseLooseJson(block);
-        updatedState = withMistakeFromUpdate(withTodaySnapshot(normalizeState(parsed, currentState)), parsed);
+        updatedState = withMistakeFromUpdate(withTodaySnapshot(withEvidenceScores(normalizeState(parsed, currentState))), parsed);
       } catch (e) {
         console.error('STATE_UPDATE kon niet worden geparsed:', e, block.slice(0, 500));
         stateWarning = 'De voortgang kon deze keer niet worden bijgewerkt (ongeldige JSON van het model). Je vorige stand is bewaard.';

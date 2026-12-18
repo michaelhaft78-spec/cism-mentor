@@ -58,11 +58,15 @@ export interface ScenarioResult {
   date: string;
   /** Per stap-id: punten bij de laatste poging (0, 1 of 3). */
   last_points: Record<string, number>;
+  /** Per stap-id: punten bij de eerste poging. Telt mee voor de domeinscore. */
+  first_points?: Record<string, number>;
 }
 
 export interface QuizProgress {
   /** Laatste uitkomst per vraag-id: true = goed. */
   results: Record<string, boolean>;
+  /** Uitkomst van de EERSTE poging per vraag-id. Alleen die telt voor domeinscore en readiness. */
+  first?: Record<string, boolean>;
   /** Aantal keer achter elkaar goed per onderwerp (3 = beheerst). */
   topic_streaks: Record<string, number>;
 }
